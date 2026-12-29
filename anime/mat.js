@@ -7,7 +7,25 @@ function net(g,P,w,mau=MU){ // nét cọ qua các điểm, nhọn hai đầu
  for(let i=0;i<=n;i++){const t=i/n,u=1-t,q=k=>u*u*u*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t*t*t*d[k],dq=k=>3*u*u*(b[k]-a[k])+6*u*t*(c[k]-b[k])+3*t*t*(d[k]-c[k]);const x=q(0),y=q(1),dx=dq(0),dy=dq(1),L=Math.hypot(dx,dy)||1,r=w/2*Math.pow(Math.sin(Math.PI*(.04+.92*t)),.75);A.push([x-dy/L*r,y+dx/L*r]);B.unshift([x+dy/L*r,y-dx/L*r]);}
  g.fillStyle=mau;g.beginPath();A.concat(B).forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.fill();}
 // e: n, ngac (mắt to), cuoi, het ; nh: nhắm 0..1 ; nx,ny: hướng nhìn
-function matNguoi(e,o={}){const g=FC.getContext('2d');g.clearRect(0,0,1024,1024);const nx=o.nx||0,ny=o.ny||0;
+// Compact graphic expression set for the original round-head Boong mascot.
+function matBoong(g,e,o){
+ const blink=Math.max(.08,1-(o.nham||0)),shock=e==='ngac'||e==='het',sad=e==='buon'||e==='khoc',angry=e==='gian';
+ const nx=Math.max(-1,Math.min(1,o.nx||0))*26,ny=Math.max(-1,Math.min(1,o.ny||0))*20;
+ g.fillStyle='#262c3a';g.strokeStyle='#262c3a';g.lineWidth=18;g.lineCap='round';
+ for(const side of [-1,1]){
+   const x=512+side*145;
+   g.beginPath();g.ellipse(x+nx,490+ny,shock?55:42,(shock?74:61)*blink,0,0,Math.PI*2);g.fill();
+   if(blink>.45){g.fillStyle='#fffaf0';g.beginPath();g.arc(x+nx-13,474+ny,12,0,Math.PI*2);g.fill();g.fillStyle='#262c3a';}
+   g.beginPath();g.moveTo(x-45,405+side*(angry?15:0));g.quadraticCurveTo(x,angry?425:365,x+45,405-side*(angry?15:0));g.stroke();
+   g.fillStyle='#ea9276';g.globalAlpha=.48;g.beginPath();g.ellipse(x+side*38,599,45,18,0,0,Math.PI*2);g.fill();g.globalAlpha=1;g.fillStyle='#262c3a';
+ }
+ const talk=o.m===undefined?0:Math.max(0,Math.min(1,o.m));
+ if(shock||talk>.12){g.beginPath();g.ellipse(512,650,shock?48:60,24+48*Math.max(talk,shock?.55:0),0,0,Math.PI*2);g.fill();}
+ else{g.beginPath();g.moveTo(452,sad?651:625);g.quadraticCurveTo(512,sad?590:686,572,sad?651:625);g.stroke();}
+ if(e==='khoc'){g.fillStyle='#76c7ec';for(const side of [-1,1]){g.beginPath();g.ellipse(512+side*185,588,15,30,0,0,Math.PI*2);g.fill();}}
+ return FC;
+}
+function matNguoi(e,o={}){const g=FC.getContext('2d');g.clearRect(0,0,1024,1024);if(o.boong)return matBoong(g,e,o);const nx=o.nx||0,ny=o.ny||0;
  const to=(e==='ngac'?1.22:1)*(o.kieu?.84:1),Y=535,X=[-163,163];
  g.globalAlpha=o.nu?.5:.34;for(const s of X){g.fillStyle='#f0705e';g.beginPath();g.ellipse(512+s*1.18,652,54,26,0,0,7);g.fill();}g.globalAlpha=1;
  if(['cuoi','het','ngac'].includes(e))for(const s of[-1,1])for(let i=0;i<3;i++)net(g,[[512+s*(172+i*22),668],[512+s*(178+i*22)-4,655],[512+s*(186+i*22),640]],5,'#c4503f');

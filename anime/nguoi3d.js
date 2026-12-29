@@ -23,7 +23,7 @@ vec2 map(vec3 p){
  if(hb>.12)r=vec2(hb,1.);else{
   float d=el(h-vec3(0,.05,-.015),vec3(.262,.272,.272));d=sm(d,el(h-vec3(0,-.10,.05),vec3(.172,.168,.195)),.12);
   d=sm(d,el(h-vec3(0,-.035,.262),vec3(.024,.04,.034)),.035);
-  float e=el(vec3(abs(h.x)-.262,h.y+.02,h.z+.0),vec3(.036,.066,.046));d=sm(d,e,.015);r=u(r,d,1.);
+  float e=el(vec3(abs(h.x)-.262,h.y+.02,h.z+.0),vec3(.036,.066,.046));d=sm(d,e,.015);if(KT==7)d=length(h-vec3(0,.05,0))-.30;r=u(r,d,1.);
   float t=9.;vec3 h0=h;h-=HL*(.12+1.5*max(h.y,0.)+.9*max(-h.z,0.));if(KT==0){
   // toc
   t=el(h-vec3(0,.095,-.035),vec3(.292,.285,.296));float cut=h.y-.135-.05*smoothstep(.0,.25,abs(h.x))*-1.;cut=max(-(h.y-.14+.42*h.x*h.x*4.*.0),0.);
@@ -52,6 +52,7 @@ vec2 map(vec3 p){
    float s=rc(h,vec3(-.15,.28,.16),vec3(-.205,.075,.235),.08,.006);s=min(s,rc(h,vec3(-.06,.30,.18),vec3(-.105,.075,.292),.08,.005));s=min(s,rc(h,vec3(.04,.30,.18),vec3(.02,.085,.310),.08,.005));s=min(s,rc(h,vec3(.13,.28,.16),vec3(.145,.07,.275),.08,.006));t=sm(t,s,.03);}
   else if(KT==4){t=el(h-vec3(0,.07,-.03),vec3(.284,.288,.288));t=max(t,-el(h-vec3(0,-.14,.28),vec3(.235,.335,.25)));t=max(t,-h.y-.15);t=sm(t,length((h-vec3(0,.385,-.06))*vec3(1.,.85,1.))-.082,.02);r=u(r,max(abs(h.y-.330)-.020,length(h.xz-vec2(0,-.06))-.088),12.);}
   else if(KT==5){t=el(h-vec3(0,.068,-.028),vec3(.280,.284,.288));t=max(t,-el(h-vec3(0,-.12,.28),vec3(.246,.292,.255)));t=max(t,-h.y-.13);t=sm(t,rc(h,vec3(-.17,.255,.15),vec3(.10,.275,.20),.085,.075),.03);t=sm(t,rc(h,vec3(.08,.285,.19),vec3(.245,.13,.17),.07,.018),.02);}
+  else if(KT==7){t=9.;} // Boong original: round clean silhouette
   else if(KT==6){t=el(h-vec3(0,.05,-.03),vec3(.285,.284,.292));t=max(t,-el(h-vec3(0,-.02,.24),vec3(.25,.34,.24)));t=max(t,max(-h.y-.16,h.y-.085-.25*max(-h.z,0.)));}
   else{t=el(h-vec3(0,.065,-.025),vec3(.276,.279,.286));t=max(t,-el(h-vec3(0,-.12,.27),vec3(.255,.30,.27)));t=max(t,-h.y-.13);}
   if(KV>.5){float bd=max(el(h-vec3(0,.06,-.02),vec3(.300,.314,.310)),abs(h.y-.15-.12*h.z)-.045);if(KT==2){bd=min(bd,rc(h,vec3(.0,.10,-.32),vec3(.10,.01,-.36),.03,.018));bd=min(bd,rc(h,vec3(.0,.10,-.32),vec3(-.08,-.02,-.36),.03,.016));}r=u(r,bd,12.);}
