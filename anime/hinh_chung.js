@@ -873,7 +873,7 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
       ...base,...overrides,id,ten,goi,boongAsset:meta('actor',tags)
     });
     actor('boong','Boong',['boong','boong đội mũ đỏ','boong mascot','nhân vật boong'],
-      {mu:{id:'luoi_trai',mau:'#e63d35'}},['mascot','host','red-cap']);
+      {toc:8,aoK:'boong_hoodie',taydai:1,mu:{id:'luoi_trai',mau:'#e63d35'},khan:pal('#e63d35','#a3262e'),mat:{boong:1,mauA:1},da:pal('#ffc995','#d8a680'),toc_:pal('#292b38','#171923')},['mascot','host','red-cap']);
     actor('boong_npc_nam','NPC nam Boong',['npc nam boong','bạn nam boong'],
       {ao:pal('#e5a63b','#ad6f28'),giong:'Quốc Tuấn',sc:.98},['npc','everyday']);
     actor('boong_npc_nu','NPC nữ Boong',['npc nữ boong','bạn nữ boong'],
@@ -972,6 +972,9 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
     L.mem(0,-.025,-.045,.022,.022,.009,'#f5c04c');
   },['science','instrument']);
   if(typeof CUCHI!=='undefined'){
+    // Gestures are integrated with the existing pose engine and eased at transitions.
+    put(CUCHI,'chào boong',u=>({P:[.25,.57+.035*Math.sin(u*5),.31,.85,-.5,-.12],dau:[0,0,.025*Math.sin(u*2)],than:[.015,0,0]}));
+    put(CUCHI,'suy nghĩ boong',u=>({P:[.10,.20,.27,.8,-.45,-.1],dau:[.035,.045*Math.sin(u*1.1),-.05],than:[.015,0,0]}));
     put(CUCHI,'quan sát boong',u=>({P:[.07,.72,.27,.9,-.5,-.1],dau:[-.03,.18*Math.sin(u*2),0],than:[.04,0,0]}));
     put(CUCHI,'giật mình boong',u=>({T:[-.33,.59,.25,-1,-.4,0],P:[.33,.59,.25,1,-.4,0],than:[-.09*Math.exp(-u*1.6),0,0],dau:[-.1,0,0]}));
     put(CUCHI,'giải thích boong',u=>({T:[-.26,.30+.04*Math.sin(u*2.5),.36,-.9,-.5,-.1],P:[.28,.42+.06*Math.sin(u*2.6),.38,.9,-.5,-.1],dau:[.025*Math.sin(u*2.2),0,0]}));

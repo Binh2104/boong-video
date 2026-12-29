@@ -1,7 +1,7 @@
 name: Verify Boong assets
 on:
   push:
-    branches: [boong/asset-foundation]
+    branches: [boong/asset-foundation, boong/character-v1]
   workflow_dispatch:
 permissions:
   contents: read
