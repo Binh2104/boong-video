@@ -16,7 +16,7 @@ with sync_playwright() as p:
     page.evaluate('san()')
     data = page.evaluate("""s=>{
       const kb=docKB(s);
-      if(kb.bao.length||kb.thieu.length||kb.canh.length!==2)throw Error(JSON.stringify(kb));
+      if(kb.bao.length||kb.thieu.length||kb.canh.length!==3)throw Error(JSON.stringify(kb));
       const cues=kb.canh.flatMap(c=>c.muc.flatMap(m=>(m.nguoi||[]).flatMap(n=>n.cu||[])));
       for(const cue of ['thả bóng boong','nhảy chậm boong'])if(!cues.includes(cue))throw Error('Missing cue '+cue);
       const tl=dungKB(kb,kb.loi.map(()=>3.2));
@@ -39,4 +39,4 @@ with sync_playwright() as p:
             print(name, 'time', round(t,2), 'range', result['range'], flush=True)
     if errors: raise AssertionError(errors)
     browser.close()
-print('PASS: 12 actual WebGL frames without subtitles', flush=True)
+print('PASS: actual WebGL frames without subtitles', flush=True)

@@ -22,6 +22,8 @@ jobs:
           python -m pip install playwright
           python -m playwright install --with-deps chromium
       - run: python tests/boong_story_preview.py
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Encode visual-only preview
         run: ffmpeg -v error -framerate 2 -i preview-story/frame_%03d.png -c:v libx264 -pix_fmt yuv420p -movflags +faststart preview-story/boong-visual-preview.mp4
       - uses: actions/upload-artifact@v4
