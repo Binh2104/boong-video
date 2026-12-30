@@ -178,9 +178,12 @@ def tron_tieng(tl, giong, nhac, vol, work):
     for c in tl['canh']:
         a, b = c['t0'], min(c['t1'], tl['T']); x = nen_tieng(c['amb'], b - a + .25); i = int(a * SR); am[i:i + len(x)] += x[:len(am) - i]
     v = np.convolve((np.abs(vo) > .01)[::441].astype(float), np.ones(45) / 45, 'same'); T = np.arange(len(vo)) / SR; noi = np.clip(np.interp(T, np.arange(len(v)) * .01, v) * 1.6, 0, 1)
-    mu = np.zeros_like(vo); f = next((os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e) for e in ('.m4a', '.mp3', '.wav') if os.path.exists(os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e))), None)
-    if f and nhac != 'tat':
-        raw = subprocess.run([FF, '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True).stdout; m = np.frombuffer(raw, np.int16).astype(np.float64) / 32768
+    mu = np.zeros_like(vo); f = next((os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e) for e in ('.m4a', '.mp3', '.wav', '.ogg', '.aac') if os.path.exists(os.path.join(GOC, 'engine', 'assets', 'nhac', nhac + e))), None)
+    if not f and nhac.startswith('tl_'): raise RuntimeError('Không tìm thấy nhạc đã chọn: ' + nhac)
+    if f and nhac != 'tat' and vol > 0:
+        decoded = subprocess.run([FF, '-v', 'error', '-i', f, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True)
+        if decoded.returncode or not decoded.stdout: raise RuntimeError('Không đọc được tệp nhạc nền: ' + os.path.basename(f))
+        m = np.frombuffer(decoded.stdout, np.int16).astype(np.float64) / 32768
         m = m / (np.sqrt((m ** 2).mean()) + 1e-9) * .17 * 10 ** ((-13.5 + (vol - 50) * .24) / 20); mu = np.tile(m, len(mu) // len(m) + 1)[:len(mu)] * (1 - .5 * noi)
         k = SR; mu[:k] *= np.linspace(0, 1, k)
     for s in tl['shots']:                                        # màn chữ và chỗ "lặng": nhạc lùi xuống
