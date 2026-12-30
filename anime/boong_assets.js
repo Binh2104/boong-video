@@ -125,7 +125,7 @@
     // Gestures are integrated with the existing pose engine and eased at transitions.
     // Scene beats: explicit visual action cues for short original explainers.
     put(CUCHI,'thả bóng boong',u=>({P:[.34,.48,.18,1,-.5,-.1],T:[-.24,.02,.12,-.9,-.4,-.1],dau:[.04,0,0]}));
-    put(CUCHI,'nhảy chậm boong',u=>{const x=Math.max(0,Math.min(1,(u-.25)/2.8)),height=.36*Math.sin(Math.PI*x);return{y:height,P:[.32,.38,.20,1,-.5,-.1],T:[-.32,.38,.20,-1,-.5,-.1],dau:[-.03,0,0]};});
+    put(CUCHI,'nhảy chậm boong',u=>{const x=Math.max(0,Math.min(1,(u-.35)/2.35)),air=Math.sin(Math.PI*x),crouch=u<.35?Math.sin(Math.PI*Math.max(0,u)/.7):u>2.7&&u<3.1?Math.sin(Math.PI*(u-2.7)/.4):0;return{y:.30*air,hong:.668-.07*crouch-.035*air,P:[.32,.38+.12*air,.20,1,-.5,-.1],T:[-.32,.38+.12*air,.20,-1,-.5,-.1],than:[.10*crouch,0,0],dau:[-.03,0,0]};});
     put(CUCHI,'chào boong',u=>({P:[.25,.57+.035*Math.sin(u*5),.31,.85,-.5,-.12],dau:[0,0,.025*Math.sin(u*2)],than:[.015,0,0]}));
     put(CUCHI,'suy nghĩ boong',u=>({P:[.10,.20,.27,.8,-.45,-.1],dau:[.035,.045*Math.sin(u*1.1),-.05],than:[.015,0,0]}));
     put(CUCHI,'quan sát boong',u=>({P:[.30,.49,.23,1,-.5,-.1],dau:[-.02,.14*Math.sin(u*1.3),0],than:[.025,0,0]}));
@@ -142,7 +142,7 @@ function veBongBoong(g,cam,n,t){
  if(!e||!e.cu.includes('thả bóng boong'))return;
  const u=t-e.t;if(u<0||u>4)return;
  const p=raNgoai(n.d,n.d.J[8]),fall=Math.max(0,Math.min(1,(u-.5)/2.2));
- const y0=p[1]+.035,y=Math.max(.11,y0-(y0-.11)*fall*fall);
+ const y0=p[1]+.035,impact=Math.max(0,u-2.7),bounce=impact<.75?.12*Math.sin(Math.PI*impact/.75):0,y=Math.max(.11,y0-(y0-.11)*fall*fall)+bounce;
  const world=[p[0],y,p[2]-.04],v=pj(cam,world),r=Math.max(10,Math.min(68,v[2]*.072*n.d.sc));
  g.save();g.fillStyle='#e86337';g.strokeStyle='#38283b';g.lineWidth=Math.max(2,r*.09);
  g.beginPath();g.arc(v[0],v[1],r,0,Math.PI*2);g.fill();g.stroke();

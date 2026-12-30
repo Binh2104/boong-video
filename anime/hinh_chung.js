@@ -57,7 +57,7 @@ function co(g,cam,t,gan,xa,o={}){const h=cam.hor;if(!o.khong){const G=g.createLi
   g.fillStyle=mau;g.beginPath();g.moveTo(px-w,py+3);g.quadraticCurveTo(px-w*.6+tip*.3,py-hh*.55,px+tip,py-hh);g.quadraticCurveTo(px+w*.8+tip*.35,py-hh*.5,px+w,py+3);g.fill();
   if(b[5]<.012&&z<9){g.fillStyle=b[4]<.5?'#fff6e0':'#ffb3c6';for(let k=0;k<5;k++){const a=k*1.257;g.beginPath();g.ellipse(px+tip+Math.cos(a)*s*.013,py-hh+Math.sin(a)*s*.011,s*.012,s*.009,a,0,7);g.fill();}g.fillStyle='#ffc23d';g.beginPath();g.arc(px+tip,py-hh,s*.007,0,7);g.fill();}}}
 function canhHoa(g,t,s=1){for(const p of L_.hoa){const x=((p[0]*1500+t*(90+90*p[2])+Math.sin(t*1.3+p[3]*9)*60)%1400)-160,y=((p[1]*2100+t*(70+60*p[3]))%2100)-90,r=(6+14*p[2])*s,a=t*(1.5+p[3]*2)+p[0]*9;g.save();g.translate(x,y);g.rotate(a);g.scale(1,.35+.6*Math.abs(Math.cos(a*1.4)));g.fillStyle=p[3]<.6?'#ffc1cf':'#ffe2b0';g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(0,-r*.9,r,0);g.quadraticCurveTo(0,r*.9,-r,0);g.fill();g.restore();}}
-function bongDat(g,cam,x,z,r,a=.45){const s=cam.f/(z-cam.z);g.save();g.globalAlpha=a;g.fillStyle='#062b3a';g.filter='blur(7px)';g.beginPath();g.ellipse(W/2+(x-cam.x+.12)*s,cam.hor+cam.y*s,r*s,r*s*.24,0,0,7);g.fill();g.restore();}
+function bongDat(g,cam,x,z,r,a=.45,dx=.12){const s=cam.f/(z-cam.z);g.save();g.globalAlpha=a;g.fillStyle='#062b3a';g.filter='blur(7px)';g.beginPath();g.ellipse(W/2+(x-cam.x+dx)*s,cam.hor+cam.y*s,r*s,r*s*.24,0,0,7);g.fill();g.restore();}
 // lửa phẳng có viền
 function lua(g,x,y,w,h,t,M,s0=0){const lo=(k,mau,ho,vi)=>{const n=5,P=[];for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,c=(1-u*u*.72)*(.86+.14*Math.sin(t*9+i*2.4+s0))*[.62,.98,.74,1.0,.6][i];P.push([x+u*w*k,y-h*k*c*ho,x+(i/n*2-1)*w*k,x+((i+1)/n*2-1)*w*k]);}const p=new Path2D();p.moveTo(x-w*k*.86,y);P.forEach((q,i)=>{const d=Math.sin(t*7+i*1.7+s0)*w*.10;const vy=y-h*k*.20*(1.2-Math.abs(i/n*2-1));p.bezierCurveTo(q[2]-w*.03*k,y-h*k*.32,q[0]+d-w*.15,q[1]+h*.13*k,q[0]+d,q[1]);p.bezierCurveTo(q[0]+d+w*.03,q[1]+h*.20*k,q[3]+w*.03*k,y-h*k*.42,q[3]*.98+x*.02,vy);});p.lineTo(x+w*k*.86,y);p.closePath();if(vi){g.lineWidth=20;g.lineJoin='round';g.strokeStyle=vi;g.stroke(p);}g.fillStyle=mau;g.fill(p);};lo(1,M[0],1,M[3]);lo(.76,M[1],.86);lo(.5,M[2],.72);}
 // dải cọ xoáy quanh người
@@ -230,7 +230,7 @@ function veCanh(S,g,cam,nguoi,t,o={}){const B={...BUOI[S.b],...(S.chinh||{}),...
  const bong=nguoi.flatMap(n=>cauNguoi(n.d)).slice(0,40);q.drawImage(S.P.ve(cam,bong,{neo:0,cw:S.cw||[0,1.8,4],cs:hs(S.cs,S.b)??0,den:(hs(S.sang,S.b)??(S.den&&S.b!=='sang'&&S.b!=='chieu'?1:0))*(B.trung?0:1),vien:o.vienNen||2,t,ngoai:S.ngoaiTroi||B.trung||0,huong:B.huong,nang:B.nang,amb:B.amb,mauSuong:B.mauSuong,mauTroi:B.mauTroi,suong:S.ngoaiTroi?B.suong:(S.suong||0)}),0,0);
  if(o.mo){const m=S.am_||(S.am_=cvs(W/2,H/2)),y=m.getContext('2d');y.filter=`blur(${o.mo/2}px)`;y.drawImage(S.a,-7,-7,W/2+14,H/2+14);y.filter='none';}}
  g.drawImage(o.mo?S.am_:S.a,0,0,W,H);const N=KN.N;
- [...nguoi].sort((a,b)=>b.d.vt[2]-a.d.vt[2]).forEach(n=>{N.anh(N.tS,n.ao||aoCua(n.vai));if(S.bongDat)bongDat(g,cam,n.d.vt[0],n.d.vt[2],.32*n.d.sc);g.drawImage(N.ve(cam,n.d,n.mat(),{vien:o.vien||5,khongBaLo:n.balo?0:1,vai:S.ngoaiTroi||!(VAI[n.vai]||{}).non?VAI[n.vai]||VAI.nam:{...VAI[n.vai],non:0},phong:S.P.tN,L:B.huong?[B.huong[0],B.huong[1]*.8,-.62]:[-.35,.72,-.60],MS:B.MS,MB:B.MB,RIM:B.RIM,RD:[.75,.5,.45],tat:n.tat,non:n.non}),0,0);if((VAI[n.vai]||{}).mu)veMu(S,g,cam,n,B,o);if(n.do&&!n.d.hc)veCam(S,g,cam,n,B,o);});
+ [...nguoi].sort((a,b)=>b.d.vt[2]-a.d.vt[2]).forEach(n=>{N.anh(N.tS,n.ao||aoCua(n.vai));if(S.bongDat)bongDat(g,cam,n.d.vt[0],n.d.vt[2],.32*n.d.sc,.45,0);g.drawImage(N.ve(cam,n.d,n.mat(),{vien:o.vien||5,khongBaLo:n.balo?0:1,vai:S.ngoaiTroi||!(VAI[n.vai]||{}).non?VAI[n.vai]||VAI.nam:{...VAI[n.vai],non:0},phong:S.P.tN,L:B.huong?[B.huong[0],B.huong[1]*.8,-.62]:[-.35,.72,-.60],MS:B.MS,MB:B.MB,RIM:B.RIM,RD:[.75,.5,.45],tat:n.tat,non:n.non}),0,0);if((VAI[n.vai]||{}).mu)veMu(S,g,cam,n,B,o);if(n.do&&!n.d.hc)veCam(S,g,cam,n,B,o);});
  for(const h of S.hoi||[])hoi(g,cam,h,t,h[3]);
  g.save();g.globalCompositeOperation='screen';for(const[x,y,z,r,m,k=.5]of hs(S.quang,S.b)||[]){const l=pj(cam,[x,y,z]);if(z<cam.z+.2)continue;const R=r*l[2],G=g.createRadialGradient(l[0],l[1],2,l[0],l[1],R);G.addColorStop(0,`rgba(${m},${k})`);G.addColorStop(.2,`rgba(${m},${k*.4})`);G.addColorStop(1,`rgba(${m},0)`);g.fillStyle=G;g.fillRect(0,0,W,H);}g.restore();
  for(const h of hs(S.hat,S.b)||[])HAT[h](g,cam,t);if(S.phu)S.phu(g,cam,t,S);}
@@ -979,7 +979,7 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
     // Gestures are integrated with the existing pose engine and eased at transitions.
     // Scene beats: explicit visual action cues for short original explainers.
     put(CUCHI,'thả bóng boong',u=>({P:[.34,.48,.18,1,-.5,-.1],T:[-.24,.02,.12,-.9,-.4,-.1],dau:[.04,0,0]}));
-    put(CUCHI,'nhảy chậm boong',u=>{const x=Math.max(0,Math.min(1,(u-.25)/2.8)),height=.36*Math.sin(Math.PI*x);return{y:height,P:[.32,.38,.20,1,-.5,-.1],T:[-.32,.38,.20,-1,-.5,-.1],dau:[-.03,0,0]};});
+    put(CUCHI,'nhảy chậm boong',u=>{const x=Math.max(0,Math.min(1,(u-.35)/2.35)),air=Math.sin(Math.PI*x),crouch=u<.35?Math.sin(Math.PI*Math.max(0,u)/.7):u>2.7&&u<3.1?Math.sin(Math.PI*(u-2.7)/.4):0;return{y:.30*air,hong:.668-.07*crouch-.035*air,P:[.32,.38+.12*air,.20,1,-.5,-.1],T:[-.32,.38+.12*air,.20,-1,-.5,-.1],than:[.10*crouch,0,0],dau:[-.03,0,0]};});
     put(CUCHI,'chào boong',u=>({P:[.25,.57+.035*Math.sin(u*5),.31,.85,-.5,-.12],dau:[0,0,.025*Math.sin(u*2)],than:[.015,0,0]}));
     put(CUCHI,'suy nghĩ boong',u=>({P:[.10,.20,.27,.8,-.45,-.1],dau:[.035,.045*Math.sin(u*1.1),-.05],than:[.015,0,0]}));
     put(CUCHI,'quan sát boong',u=>({P:[.30,.49,.23,1,-.5,-.1],dau:[-.02,.14*Math.sin(u*1.3),0],than:[.025,0,0]}));
@@ -996,7 +996,7 @@ function veBongBoong(g,cam,n,t){
  if(!e||!e.cu.includes('thả bóng boong'))return;
  const u=t-e.t;if(u<0||u>4)return;
  const p=raNgoai(n.d,n.d.J[8]),fall=Math.max(0,Math.min(1,(u-.5)/2.2));
- const y0=p[1]+.035,y=Math.max(.11,y0-(y0-.11)*fall*fall);
+ const y0=p[1]+.035,impact=Math.max(0,u-2.7),bounce=impact<.75?.12*Math.sin(Math.PI*impact/.75):0,y=Math.max(.11,y0-(y0-.11)*fall*fall)+bounce;
  const world=[p[0],y,p[2]-.04],v=pj(cam,world),r=Math.max(10,Math.min(68,v[2]*.072*n.d.sc));
  g.save();g.fillStyle='#e86337';g.strokeStyle='#38283b';g.lineWidth=Math.max(2,r*.09);
  g.beginPath();g.arc(v[0],v[1],r,0,Math.PI*2);g.fill();g.stroke();
