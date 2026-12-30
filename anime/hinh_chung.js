@@ -882,6 +882,20 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
       {toc:5,mat:{kinh:1},ao:pal('#f1f5f6','#a4bbc8'),quan:pal('#3d566b','#213445'),aoK:'so_mi',taydai:1,giong:'Minh Đức'},['science','lab']);
     actor('boong_tre_em','Trẻ em Boong',['trẻ em boong','bé boong'],
       {ao:pal('#f6bd42','#bd802c'),sc:.70,giong:'Quỳnh Anh'},['npc','child']);
+    // Draft family and friends, using existing actor rig and material system.
+    actor('boong_me','Mẹ Boong',['mẹ boong','mẹ của boong'],
+      {toc:3,nu:1,mat:{boong:1,nu:1},ao:pal('#de8c83','#9c5b60'),aoK:'tron',taydai:1,quan:pal('#384e63','#243241'),sc:.96,giong:'Đoan Trang'},['family','mother']);
+    actor('boong_bo','Bố Boong',['bố boong','bố của boong'],
+      {toc:5,mat:{boong:1},ao:pal('#648caf','#3f5d80'),aoK:'so_mi',taydai:1,quan:pal('#3d4857','#242c3a'),sc:1.02,giong:'Thanh Bình'},['family','father']);
+    actor('boong_ba','Bà Boong',['bà boong','bà của boong'],
+      {toc:1,toc_:pal('#d8d3cf','#8e8992'),nu:1,mat:{boong:1,nu:1},ao:pal('#a980a9','#725575'),aoK:'cai_giua',taydai:1,quan:pal('#454257','#28283c'),sc:.87,giong:'Đoan Trang'},['family','grandmother']);
+    actor('boong_ong','Ông Boong',['ông boong','ông của boong'],
+      {toc:5,toc_:pal('#d5d6d8','#81858d'),mat:{boong:1},ao:pal('#93a99a','#657a70'),aoK:'so_mi',taydai:1,quan:pal('#595657','#353438'),sc:.94,giong:'Thanh Bình'},['family','grandfather']);
+    actor('boong_ban_minh','Minh bạn Boong',['minh bạn boong','minh boong'],
+      {toc:5,mat:{boong:1},ao:pal('#e6a64e','#ac7031'),aoK:'boong_hoodie',taydai:1,quan:pal('#566485','#303d5c'),sc:.94,giong:'Quốc Tuấn'},['friend','male']);
+    actor('boong_ban_linh','Linh bạn Boong',['linh bạn boong','linh boong'],
+      {toc:3,nu:1,mat:{boong:1,nu:1},ao:pal('#ae88cc','#74579d'),aoK:'boong_hoodie',taydai:1,quan:pal('#4f607d','#303e59'),sc:.92,giong:'Ngọc Linh'},['friend','female']);
+
   }
   const scene = (id, ten, goi, options, build, tags) => put(KHO,id,{
     ten,goi,kenh:'boong',buoi:['sang','chieu','dem'],ngoaiTroi:1,troi:1,

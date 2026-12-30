@@ -24,7 +24,7 @@ const info=run(`(()=>{
  if(kb.vai.Boong!=='boong'||kb.canh.length!==3)throw Error('Parsed script '+JSON.stringify(kb.vai));
  return {actors:actors.length,scenes:scenes.length,props:props.length,gestures:3,scriptScenes:kb.canh.map(c=>c.id),checks};
 })()`);
-assert.equal(info.actors,5);assert.equal(info.scenes,4);assert.equal(info.props,4);
+assert.equal(info.actors,11);assert.equal(info.scenes,4);assert.equal(info.props,4);
 const shared=context();vm.runInContext(fs.readFileSync(path.join(root,'anime/hinh_chung.js'),'utf8'),shared);
 assert.equal(vm.runInContext("Object.keys(HP.KHO).filter(k=>k.startsWith('boong_')).length",shared),4);
 assert.equal(vm.runInContext("Object.keys(HP.VAT).filter(k=>k.startsWith('boong_')).length",shared),4);
