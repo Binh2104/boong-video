@@ -879,7 +879,7 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
     actor('boong_npc_nu','NPC nữ Boong',['npc nữ boong','bạn nữ boong'],
       {ao:pal('#9579cb','#625095'),giong:'Ngọc Linh',sc:.91,nu:1,mat:{boong:1,nu:1}},['npc','everyday']);
     actor('boong_nha_khoa_hoc','Nhà khoa học Boong',['nhà khoa học boong','nhà nghiên cứu boong'],
-      {ao:pal('#f1f5f6','#a4bbc8'),quan:pal('#3d566b','#213445'),aoK:'so_mi',taydai:1,giong:'Minh Đức'},['science','lab']);
+      {toc:5,mat:{kinh:1},ao:pal('#f1f5f6','#a4bbc8'),quan:pal('#3d566b','#213445'),aoK:'so_mi',taydai:1,giong:'Minh Đức'},['science','lab']);
     actor('boong_tre_em','Trẻ em Boong',['trẻ em boong','bé boong'],
       {ao:pal('#f6bd42','#bd802c'),sc:.70,giong:'Quỳnh Anh'},['npc','child']);
   }
@@ -967,19 +967,43 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
     L.hop(-.10,-.025,-.105,.10,.09,-.10,'#def5f3');L.mem(0,.035,-.11,.055,.052,.017,'#7e8790',0,.35);
   },['science','exploration']);
   prop('boong_bang_do','máy đo Boong',['máy đo boong','máy đo cầm tay boong'],'mot',L=>{
-    L.hop(-.07,-.10,-.04,.07,.2,.045,'#304762');L.hop(-.053,.055,-.046,.053,.17,-.04,'#72d3c6',6);
-    for(let i=0;i<3;i++)L.hop(-.042+i*.027,.07,-.05,-.023+i*.027,.10+i*.018,-.046,'#204a5c');
-    L.mem(0,-.025,-.045,.022,.022,.009,'#f5c04c');
+    // Grip at the hand anchor. The instrument body sits to the side.
+    L.ong([0,-.045,0],[0,.055,0],.018,.018,'#d2dce0',0,10);
+    L.hop(.012,-.015,-.025,.105,.105,.025,'#52677a');
+    L.hop(.070,-.08,-.04,.205,.22,.04,'#304762');
+    L.hop(.086,.075,-.046,.188,.185,-.040,'#72d3c6',6);
+    for(let i=0;i<3;i++)L.hop(.096+i*.027,.087,-.050,.113+i*.027,.110+i*.018,-.046,'#204a5c');
+    L.mem(.138,-.018,-.045,.020,.020,.009,'#f5c04c');
   },['science','instrument']);
   if(typeof CUCHI!=='undefined'){
     // Gestures are integrated with the existing pose engine and eased at transitions.
+    // Scene beats: explicit visual action cues for short original explainers.
+    put(CUCHI,'thả bóng boong',u=>({P:[.34,.48,.18,1,-.5,-.1],T:[-.24,.02,.12,-.9,-.4,-.1],dau:[.04,0,0]}));
+    put(CUCHI,'nhảy chậm boong',u=>{const x=Math.max(0,Math.min(1,(u-.25)/2.8)),height=.36*Math.sin(Math.PI*x);return{y:height,P:[.32,.38,.20,1,-.5,-.1],T:[-.32,.38,.20,-1,-.5,-.1],dau:[-.03,0,0]};});
     put(CUCHI,'chào boong',u=>({P:[.25,.57+.035*Math.sin(u*5),.31,.85,-.5,-.12],dau:[0,0,.025*Math.sin(u*2)],than:[.015,0,0]}));
     put(CUCHI,'suy nghĩ boong',u=>({P:[.10,.20,.27,.8,-.45,-.1],dau:[.035,.045*Math.sin(u*1.1),-.05],than:[.015,0,0]}));
-    put(CUCHI,'quan sát boong',u=>({P:[.07,.72,.27,.9,-.5,-.1],dau:[-.03,.18*Math.sin(u*2),0],than:[.04,0,0]}));
+    put(CUCHI,'quan sát boong',u=>({P:[.30,.49,.23,1,-.5,-.1],dau:[-.02,.14*Math.sin(u*1.3),0],than:[.025,0,0]}));
     put(CUCHI,'giật mình boong',u=>({T:[-.33,.59,.25,-1,-.4,0],P:[.33,.59,.25,1,-.4,0],than:[-.09*Math.exp(-u*1.6),0,0],dau:[-.1,0,0]}));
     put(CUCHI,'giải thích boong',u=>({T:[-.26,.30+.04*Math.sin(u*2.5),.36,-.9,-.5,-.1],P:[.28,.42+.06*Math.sin(u*2.6),.38,.9,-.5,-.1],dau:[.025*Math.sin(u*2.2),0,0]}));
   }
 })();
+
+// One visual prop is animated independently of dialogue and subtitles.
+// World coordinates are projected with the same camera as the actor.
+function veBongBoong(g,cam,n,t){
+ if(!n?.p?.ev||!n.d?.J)return;
+ const e=[...n.p.ev].reverse().find(x=>x.t<=t&&x.cu?.length);
+ if(!e||!e.cu.includes('thả bóng boong'))return;
+ const u=t-e.t;if(u<0||u>4)return;
+ const p=raNgoai(n.d,n.d.J[8]),fall=Math.max(0,Math.min(1,(u-.5)/2.2));
+ const y0=p[1]+.035,y=Math.max(.11,y0-(y0-.11)*fall*fall);
+ const world=[p[0],y,p[2]-.04],v=pj(cam,world),r=Math.max(10,Math.min(68,v[2]*.072*n.d.sc));
+ g.save();g.fillStyle='#e86337';g.strokeStyle='#38283b';g.lineWidth=Math.max(2,r*.09);
+ g.beginPath();g.arc(v[0],v[1],r,0,Math.PI*2);g.fill();g.stroke();
+ g.strokeStyle='#b43f30';g.lineWidth=Math.max(1,r*.06);
+ g.beginPath();g.ellipse(v[0],v[1],r*.35,r,0,0,Math.PI*2);g.stroke();
+ g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(v[0]-r*.30,v[1]-r*.34,r*.12,0,Math.PI*2);g.fill();g.restore();
+}
 
 // CẢNH GHÉP TỪ KHUÔN: mỗi cảnh chỉ là vài dòng chữ. Muốn thêm cảnh mới thì thêm một khối ở CANH_KHUON.
 // D: {ten, ngoai, buoi:[...], tuong, san, kieu, L:[dòng biển/sau/tường/bên/trần]}
