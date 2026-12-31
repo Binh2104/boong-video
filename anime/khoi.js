@@ -82,6 +82,7 @@ function khoiHoa(id){
  const T=nu?[3,4,5]:[1,2,7,6],tk=T[h%T.length],khan=v.khan||(tk===6?['#e8453a','#8a2030']:['#ff6f9e','#b0386a']);
  VAI[k]={...v,id:k,ten:(v.ten||id)+' (khối)',goi:[],tu:1,khoi:1,toc:9,tocK:tk,khan,mat:{...(v.mat||{}),khoi:1,nu:nu?1:0}};return k;}
 function khoiVai(kb){
+ kb.thieu=kb.thieu.filter(x=>x.loai!=='nguoi'); // vai nào cũng đổi sang khối được, không cần vẽ thêm người
  const da=new Set(Object.values(kb.vai).filter(id=>VAI[id]&&VAI[id].khoi));
  for(const[a,id]of Object.entries(kb.vai)){if(VAI[id]&&VAI[id].khoi)continue;
   const L=[a,(VAI[id]||{}).ten||''].map(x=>x.normalize('NFC').toLowerCase().trim()),m=KHOI_GOI.find(([r,k])=>!da.has(k)&&L.some(x=>r.test(x)));
