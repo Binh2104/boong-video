@@ -66,7 +66,7 @@ function matKhoi(g,e,o){
  K('khoi_em_gai','Em gái (khối)',['em gái khối','em gái (khối)','bé khối'],
   {tocK:4,nu:1,pk:256,pkA:mk('#ffd23a','#c0841a'),pkB:mk('#b0386a'),toc_:mk('#7a4226','#3a1c14'),khan:mk('#ff6f9e','#b0386a'),ao:mk('#a77ae0','#5c3c9c'),co:mk('#fff4f8'),vay:.40,giay:mk('#ff8ab0','#b04a7a'),giong:'Quỳnh Anh',sc:.78,mat:{nu:1}});
  K('khoi_ban_than','Bạn thân (khối)',['bạn thân khối','bạn thân (khối)'],
-  {tocK:12,pk:32,pkA:mk('#ffd23a','#c0841a'),pkB:mk('#2a2630'),toc_:mk('#2a2026','#100a0e'),da:['#eab084','#a06248'],khan:mk('#ffd23a','#c0841a'),ao:mk('#3a8ae8','#1f4c9e'),co:mk('#ffffff','#a8b0d8'),quan:mk('#c9a86e','#806844'),giay:mk('#e8453a','#8a2030'),giong:'Quốc Tuấn',sc:1.02});
+  {tocK:12,pk:32,pkA:mk('#ffd23a','#c0841a'),pkB:mk('#e8b020','#9a6a14'),toc_:mk('#2a2026','#100a0e'),da:['#eab084','#a06248'],khan:mk('#ffd23a','#c0841a'),ao:mk('#3a8ae8','#1f4c9e'),co:mk('#ffffff','#a8b0d8'),quan:mk('#c9a86e','#806844'),giay:mk('#e8453a','#8a2030'),giong:'Quốc Tuấn',sc:1.02});
  K('khoi_me','Mẹ (khối)',['mẹ khối','mẹ (khối)'],
   {tocK:5,nu:1,toc_:mk('#3a2626','#1a1012'),ao:mk('#e8604a','#a23a3a'),aoK:'hoa',co:mk('#f8e8d8'),tapde:1,tap:mk('#f6ecd2','#b0a07c'),quan:mk('#3a3a5a','#1e1e34'),giay:mk('#6a4a3a'),giong:'Đoan Trang',sc:.96,mat:{nu:1}});
  K('khoi_ke_xau','Kẻ xấu (khối)',['kẻ xấu khối','kẻ xấu (khối)','trùm khối'],
