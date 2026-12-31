@@ -30,7 +30,7 @@ void main(){vec3 n=normalize(N),V=normalize(CAM-P);if(dot(n,V)<0.)n=-n;vec3 al=K
   else if(M>2.5&&M<3.5||M>12.5&&M<13.5)al=K*(.96+.06*h2(floor(q*3.)));
   else if(M>10.5&&M<11.5){al=K*(.9+.14*step(.5,fract(U_.y*6.)));}
  }
- else if(M>8.5&&M<9.5){vec3 v=normalize(P-CAM);float fr=pow(1.-abs(v.y),1.6);float w=vn(vec2(P.x*1.3+T*.18,P.z*5.-T*.35))*.6+vn(vec2(P.x*3.4-T*.25,P.z*14.+T*.2))*.4;vec3 c=mix(K,TROI,fr*.52);c=mix(c,c*1.22+.03,step(.56,w)*.7);c=mix(c,mix(TROI,vec3(1.),.65),step(.76,w)*.8);c*=1.-.20*step(w,.24);vec3 l=normalize(LP-P);float dl=distance(LP,P);c+=vec3(.9,.5,.2)*LS*NG*step(.5,w)*.5/(1.+dl*dl);c=mix(c,FOG,clamp((distance(CAM,P)-7.)/30.,0.,1.)*FK);oC=vec4(c,1.);oN=vec4(.5,1.,.5,distance(CAM,P));return;}
+ if(M>8.5&&M<9.5){vec3 v=normalize(P-CAM);float fr=pow(1.-abs(v.y),1.6);float w=vn(vec2(P.x*1.3+T*.18,P.z*5.-T*.35))*.6+vn(vec2(P.x*3.4-T*.25,P.z*14.+T*.2))*.4;vec3 c=mix(K,TROI,fr*.52);c=mix(c,c*1.22+.03,step(.56,w)*.7);c=mix(c,mix(TROI,vec3(1.),.65),step(.76,w)*.8);c*=1.-.20*step(w,.24);vec3 l=normalize(LP-P);float dl=distance(LP,P);c+=vec3(.9,.5,.2)*LS*NG*step(.5,w)*.5/(1.+dl*dl);c=mix(c,FOG,clamp((distance(CAM,P)-7.)/30.,0.,1.)*FK);oC=vec4(c,1.);oN=vec4(.5,1.,.5,distance(CAM,P));return;}
  else if(M>6.5&&M<7.5){vec4 t=texture(AT,U_);oC=vec4(t.rgb*K,1.);oN=vec4(n*.5+.5,distance(CAM,P));return;}
  else if(M>5.5&&M<6.5){oC=vec4(K,1.);oN=vec4(n*.5+.5,distance(CAM,P));return;}
  vec3 l=LP-P;float d=length(l);l/=d;float nl=dot(n,l),sh=nl>.01?che(P+n*.012,l,d-.10):0.;float e=max(nl,0.)*1.55/(.45+d*d*.55)*sh*LS+ (br-.5)*.035;
