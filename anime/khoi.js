@@ -1,6 +1,6 @@
 // THẾ GIỚI KHỐI: nhân vật đồ chơi khối vuông (đầu, thân, tay chân là hộp bo góc), mặt vẽ phẳng.
 // Vai khối dùng chung máy vẽ nguoi3d.js: khoi:1 bật thân khối, tocK chọn kiểu tóc khối.
-// tocK: 0 trọc, 1 tóc ngắn, 2 tóc gai, 3 tóc dài, 4 tóc buộc hai bên, 5 búi, 6 mũ lưỡi trai, 7 tóc vuốt cao, 8 hói hai bên
+// tocK: 0 trọc, 1 tóc ngắn, 2 tóc gai, 3 tóc dài, 4 tóc buộc hai bên, 5 búi, 6 mũ lưỡi trai, 7 tóc vuốt cao, 8 hói hai bên, 9 rẽ ngôi lệch
 // mat: {khoi:1, nu, kinh (kính trắng), kinhDen (kính đen), ria (ria mép), seo (vết sẹo), gia}
 
 // Mặt khối: mắt đen to có đốm sáng, lông mày dày, miệng to. Toạ độ 1024x1024 phủ trọn mặt trước của đầu.
@@ -61,7 +61,7 @@ function matKhoi(g,e,o){
  const mk=(a,b)=>[a,b||mix(a,'#2a1a5a',.42)];
  const K=(id,ten,goi,o)=>VAI[id]={id,ten,goi,khoi:1,toc:9,da:['#ffd9a8','#c98a6a'],toc_:mk('#2a2230','#120e18'),co:mk('#f2f0ea'),giay:mk('#f4f2ec','#9a98b0'),quan:mk('#4a5470','#262a44'),aoK:'tron',...o,mat:{khoi:1,...(o.mat||{})}};
  K('khoi_toi','Tôi (khối)',['tôi khối','nhân vật chính khối','tôi (khối)'],
-  {tocK:2,toc_:mk('#f28a2a','#a8461c'),ao:mk('#3cc46a','#1c7448'),co:mk('#2a9a54'),quan:mk('#46506c','#232842'),giay:mk('#f4f2ec','#a29ab8'),giong:'Hải Đăng'});
+  {tocK:9,toc_:mk('#34303c','#121016'),ao:mk('#3cc46a','#1c7448'),co:mk('#2a9a54'),quan:mk('#46506c','#232842'),giay:mk('#f4f2ec','#a29ab8'),giong:'Hải Đăng'});
  K('khoi_em_gai','Em gái (khối)',['em gái khối','em gái (khối)','bé khối'],
   {tocK:4,nu:1,toc_:mk('#7a4226','#3a1c14'),khan:mk('#ff6f9e','#b0386a'),ao:mk('#a77ae0','#5c3c9c'),co:mk('#fff4f8'),vay:.40,giay:mk('#ff8ab0','#b04a7a'),giong:'Quỳnh Anh',sc:.78,mat:{nu:1}});
  K('khoi_ban_than','Bạn thân (khối)',['bạn thân khối','bạn thân (khối)'],
