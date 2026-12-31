@@ -44,7 +44,7 @@ def giong(job, tam):
         G, kt = D.doc_giong(kb['loi'], tam)
         if kb.get('khoi'): G = [nhanh(cat_lang(x, D.SR), TOC_KHOI, D.SR) for x in G]   # blocky: fast short-form narration, no dead air
         elif kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
-        dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
+        dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb,nhac:c.nhacKB||''}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
         subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', f'{tam}/tieng.m4a'], check=True)
         N = int(round(tl['T'] * FPS)); n = max(1, min(20, -(-N // int(KHUC * FPS)))); moc = [N * i // n for i in range(n + 1)]

@@ -162,7 +162,44 @@ def tieng(ten):
         'tu': lambda: ghep((0, hinh(np.sin(2 * np.pi * (210 * t_(.6) + 60 * np.sin(5 * t_(.6)))) * .3 + on(.6, 200, 900) * .6), .18), (.55, np.sin(2 * np.pi * 95 * t) * np.exp(-16 * t), .4)),
         'tram': lambda: ghep((0, np.sin(2 * np.pi * (58 * t_(1.6) + 14 * np.exp(-9 * t_(1.6)))) * np.exp(-2.6 * t_(1.6)), .5), (0, hinh(on(1.2, 80, 400), 2), .12)), 'tach': lambda: not_(160, .25, 18) * .5, 'ting': lambda: ghep((0, not_(1046, .9), .24), (.09, not_(1318, .9), .24)),
         'dau': lambda: ghep((0, np.sin(2 * np.pi * (70 * t + 25 * np.exp(-20 * t))) * np.exp(-11 * t), .75), (0, hinh(on(.08, 300, 3000)), .3)), 'boong': lambda: np.sin(2 * np.pi * (300 * t + 500 * t * t)) * np.exp(-9 * t) * .4, 'chot': lambda: ghep((0, hinh(on(.08, 300, 3000)), .25), (0, not_(233, .3, 9), .4), (.17, not_(175, 1.1, 3.2), .5)), 'nuoc': lambda: hinh(on(2.6, 900, 6000), .5) * .13, 'may': lambda: ghep(*[(k * .5, not_(95, .2, 20) + on(.2, 300, 2000) * np.exp(-30 * t_(.2)) * .5, .2) for k in range(5)]), 'vali': lambda: hinh(on(1.1, 150, 1200), .6) * .14,
-    }.get(ten, lambda: np.zeros(10))()
+    }.get(ten, lambda: fx_khoi(ten))()
+def _lien(f0, f1, d, p=1):
+    # pitch glide from f0 to f1 over d seconds
+    t = t_(d); f = f0 + (f1 - f0) * (t / d) ** p; return np.sin(2 * np.pi * np.cumsum(f) / SR)
+def _keng(f, d):
+    # bright brass-like note for comic stingers
+    t = t_(d); return sum(np.sin(2 * np.pi * f * k * t) / k for k in range(1, 7)) * np.minimum(1, t / .02) * np.exp(-1.6 * t) * np.minimum(1, (d - t) / .06)
+def fx_khoi(ten):
+    """Comic sound effects for Thế giới khối (breaks, falls, jumps, mood stingers)."""
+    t = t_(.9); r = np.random.default_rng(len(ten) * 31)
+    if ten == 'gach_do':
+        cr = [(r.uniform(.05, .8), hinh(on(.04, 700, 5000)), r.uniform(.05, .14)) for _ in range(16)]
+        return ghep((0, np.sin(2 * np.pi * (52 * t + 30 * np.exp(-12 * t))) * np.exp(-4.5 * t), .75), (0, on(.9, 120, 2600) * np.exp(-3.2 * t), .5), *cr)
+    if ten == 'kinh_vo':
+        tk = [(r.uniform(.15, 1.0), not_(r.uniform(3200, 6400), .28, 22), r.uniform(.04, .09)) for _ in range(12)]
+        return ghep((0, tieng('vo'), 1.0), *tk)
+    if ten == 'go_gay':
+        sp = [(r.uniform(.08, .45), hinh(on(.03, 1200, 6000)), r.uniform(.05, .12)) for _ in range(8)]
+        return ghep((0, hinh(on(.06, 1500, 7000), .3), .6), (0, not_(170, .3, 20), .55), (.04, on(.2, 400, 2400) * np.exp(-18 * t_(.2)), .35), *sp)
+    if ten == 'boing':
+        u = t_(.75); f = 300 + 260 * u + 150 * np.sin(2 * np.pi * 15 * u) * np.exp(-3 * u)
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-3.4 * u) * np.minimum(1, u / .005) * .4
+    if ten == 'te_nga':
+        return ghep((0, hinh(_lien(1300, 320, .36), .6), .22), (.36, tieng('dau'), .9), (.36, hinh(on(.12, 200, 1800)), .25))
+    if ten == 'bay_vut':
+        return ghep((0, hinh(_lien(380, 1900, .65, 1.6), .7), .2), (0, hinh(on(.65, 500, 5500), 2), .32))
+    if ten == 'run_cap':
+        return ghep(*[(k * .055, hinh(on(.022, 2000, 8000)), .3) for k in range(12)])
+    if ten == 'dun_dun':
+        return ghep((0, _keng(110, .26), .22), (.3, _keng(92.5, .9), .26))
+    if ten == 'tuot':
+        q = [(233, .3), (220, .3), (208, .3), (196, 1.0)]; o = []; a = 0
+        for f, d in q:
+            u = t_(d); o.append((a, np.sin(2 * np.pi * (f * u + (.012 * f / 5.5) * np.sin(2 * np.pi * 5.5 * u) * (d > .5))) * np.minimum(1, u / .03) * np.minimum(1, (d - u) / .08) * (1 + .4 * np.sin(2 * np.pi * 2 * f * u)), .22)); a += d + .04
+        return ghep(*o)
+    if ten == 'ting_ting':
+        return ghep((0, not_(1568, .45, 8), .18), (.07, not_(2093, .45, 8), .18), (.14, not_(2637, .6, 6), .2))
+    return np.zeros(10)
 def nen_tieng(loai, d):
     """Tiếng nền của từng nơi: chim, dế, mưa, xưởng máy, phố..."""
     n = int(d * SR); t = np.arange(n) / SR; y = on(d, 60, 500) * .05
@@ -201,6 +238,15 @@ def tron_tieng(tl, giong, nhac, vol, work):
         m = np.frombuffer(decoded.stdout, np.int16).astype(np.float64) / 32768
         m = m / (np.sqrt((m ** 2).mean()) + 1e-9) * .17 * 10 ** ((-13.5 + (vol - 50) * .24) / 20); mu = np.tile(m, len(mu) // len(m) + 1)[:len(mu)] * (1 - .5 * noi)
         k = SR; mu[:k] *= np.linspace(0, 1, k)
+    doi = [c for c in tl['canh'] if c.get('nhac') and c['nhac'] != nhac]   # blocky: a scene may switch to a mood track
+    f2 = doi and f and nhac != 'tat' and vol > 0 and next((os.path.join(GOC, 'engine', 'assets', 'nhac', doi[0]['nhac'] + e) for e in ('.m4a', '.mp3') if os.path.exists(os.path.join(GOC, 'engine', 'assets', 'nhac', doi[0]['nhac'] + e))), None)
+    if f2:
+        d2 = subprocess.run([FF, '-v', 'error', '-i', f2, '-f', 's16le', '-ac', '1', '-ar', str(SR), '-'], capture_output=True)
+        if not d2.returncode and d2.stdout:
+            m2 = np.frombuffer(d2.stdout, np.int16).astype(np.float64) / 32768; m2 = m2 / (np.sqrt((m2 ** 2).mean()) + 1e-9) * .17 * 10 ** ((-13.5 + (vol - 50) * .24) / 20)
+            w = np.zeros_like(vo)
+            for c in doi: w = np.maximum(w, np.clip((T - c['t0'] + .4) / .8, 0, 1) * np.clip((c['t1'] - T + .4) / .8, 0, 1))
+            mu = mu * (1 - w) + np.tile(m2, len(mu) // len(m2) + 1)[:len(mu)] * (1 - .5 * noi) * w
     for s in tl['shots']:                                        # màn chữ và chỗ "lặng": nhạc lùi xuống
         if s['co'] == 'chu': mu *= 1 - .75 * np.clip((T - s['t0'] + .2) / .4, 0, 1) * np.clip((s['t1'] - T) / .6, 0, 1)
     y = (vo * 1.5 + fx * .85 * (1 - .25 * noi) + am * (1 - .35 * noi) + mu)[:N]; k = int(1.1 * SR); y[-k:] *= np.linspace(1, 0, k); y = np.tanh(y); p = os.path.join(work, 'tieng.wav')

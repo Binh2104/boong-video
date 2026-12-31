@@ -247,7 +247,7 @@ function suKB(tl,x,v,d,ci,P,cu,am,ai){const s=(x.hien||'').normalize('NFC'),lo=s
  const ng=Object.values(P).filter(p=>p.cho),zc=ng.length?ng.reduce((a,p)=>a+p.cho.z,0)/ng.length:0,rd=k=>{const z=Math.sin((tl.dan.length+1)*91.7+k*12.9+ci*7.3)*43758.5;return z-Math.floor(z);};
  const gan_=ai&&P[ai]&&P[ai].cho?P[ai].cho.x:null,sinh=(id,n,t,puf)=>{const co=tl.dan.filter(o=>o.ci===ci).length;n=Math.max(0,Math.min(n,36-co));for(let j=0;j<n;j++){const ne=gan_!==null&&j<3&&n<6,x0=ne?gan_+(j%2?1:-1)*(.45+rd(1)*.4):(rd(1)*2-1)*2.3;tl.dan.push({ci,id,t:t+(puf?.12:0)+j*(n>8?.03:.08),x:x0,z:zc-(ne?.15+rd(2)*.5:.25+rd(2)*1.3),se:rd(3),f:rd(4)<.5?-1:1,puf});}if(n)am(t,puf?'ting':'buoc',.6);};
  let last=-9,dem=0;for(const m of M){const t=at(m.i);let id=null;if(m.k==='bien'){const tail=lo.slice(m.i+m.n).split(/[,.!?;]/)[0].trim(),w=tail.split(/\s+/);for(let q=Math.min(4,w.length);q>0&&!id;q--)id=timDo(w.slice(0,q).join(' '));m.tail=tail;if(!id&&m.txt&&/^ thành$/.test(lo.substr(m.i,m.n)))continue;}if((t-last<.55||dem>=3)&&!m.k.startsWith('pha_'))continue;last=t;dem++;tl.su.push({k:'tuong',t,s:m.txt,ci,i:tl.su.length});
-  am(t,m.k==='chay'||m.k==='bay'||m.k==='lan'?'vut':m.k==='bien'?'boong':m.k==='hat'?'vut':'dau',m.k==='bien'?.7:.9);
+  {const F={chay:'vut',bay:'bay_vut',lan:'vut',hat:'vut',bien:'boong',nhay:'boing',tengua:'te_nga',run:'run_cap',pha_kinh:'kinh_vo',pha_tuong:'gach_do',pha_cua:'go_gay',pha_ban:'go_gay'}[m.k];am(t,F||'dau',m.k==='bien'?.7:.9);if(m.k.startsWith('pha_'))am(t,'dau',.6);}
   if(m.k==='hat'){const h=KB_.ke&&P[KB_.ke]&&P[KB_.ke].cho?KB_.ke:ai;if(h&&P[h]){cu(h,Math.max(v-.05,t-.6),{cu:['hắt hơi']});P[h].ev.push({t:t+.9,cu:[]});}}
   if(m.k==='nga'&&ai&&P[ai])cu(ai,t-.05,{cu:['ngã'],e:'ngac'});
   if(m.k.startsWith('pha_')&&ai&&P[ai]&&P[ai].cho){const K=m.k.slice(4),q=P[ai],kc=K==='tuong'||K==='kinh'?1.15:1.0,O=Object.values(P).filter(o=>o!==q&&o.cho).map(o=>o.cho.x),sc_=z=>{const X=q.cho.x+z*kc;return(O.length?Math.min(...O.map(o=>Math.abs(o-X))):9)-Math.abs(X)*.3;},s=sc_(1)>=sc_(-1)?1:-1,C=tl;(C.pha=C.pha||[]).push({ci,k:K,t,ai,x:q.cho.x+s*(K==='tuong'||K==='kinh'?1.15:1.0),z:q.cho.z+.25,s});cu(ai,t-.25,{cu:[K==='cua'?'cú đá':K==='ban'?'chặt':'đấm'],e:K==='kinh'?'ngac':'gian'});q.ev=q.ev.filter(e=>!(e.t>t&&e.t<t+1.3&&!(e.cu||[]).length&&!e.e));q.ev.push({t:t+1.3,cu:[]});if(K!=='tuong')am(t+.04,'tach',.8);}
@@ -336,12 +336,19 @@ function choPha(PH,L){for(const e of PH){const n=L.find(n=>n.p.ten===e.ai);if(!n
 const MAY_TU=[['thap',/góc thấp|từ dưới lên|góc ngước/],['cao',/góc cao|từ trên xuống|góc nhìn xuống/],['doidap',/qua vai/],['xien',/góc xiên|góc chéo/],['mo',/toàn cảnh|góc rộng/],['day',/đẩy máy|máy tiến vào|máy đẩy vào/],['vong',/máy lượn|lượn vòng|máy xoay quanh/],['can',/cận mặt|cận cảnh/]];
 // Each shot gets a style: mo (establishing, high and drifting), doidap (over the listener's shoulder),
 // xien (3/4 angle with a slow orbit), day (push in), thap (low angle), cao (high angle), vong (orbit), can (close).
-function daoDienKB(tl){let ci=-1,n=0,last='';const H=[],gan=x=>H.slice(-2).includes(x);const LB={};const ke=typeof KB_!=='undefined'&&KB_?KB_.ke:null;
+function daoDienKB(tl){let ci=-1,n=0,last='';const H=[],gan=x=>H.slice(-2).includes(x);const LB={},LE={},MO={},ST={ngac:['dun_dun',.8],uam:['tuot',.7],khoc:['tuot',.6],ngai:['ting_ting',.7],tim:['ting_ting',.8]},CANH=['rong','trung','can','nhom'];let lastSt=-9,pv=null,nl=0;const ke=typeof KB_!=='undefined'&&KB_?KB_.ke:null;
  for(const s of tl.shots){if(s.goc==='sau'||s.chu)continue;const c=tl.canh[s.ci]||{},ng=Object.values(c.P||{}).filter(p=>p.cho),ai=s.ai&&s.ai[0],p=ai&&c.P?c.P[ai]:null;let e='n';if(p&&p.mat)for(const[a,x]of p.mat){if(a>s.t0+.25)break;e=x;}
   const mot=ng.length>1&&s.ai&&s.ai.length===1;let k;if(s.ci!==ci){ci=s.ci;n=0;k='mo';}else if(s.zoom)k='thang';else if((/gian|dien|vua/.test(e)||(ai&&ai===ke&&n%3===1))&&LB[ai]!=='thap'&&!gan('thap'))k='thap';else if(/buon|khoc|uam/.test(e)&&!gan('cao'))k='cao';else if(s.k==='rong')k=['xien','vong'][n%2];else if(mot)k=['doidap','xien','can','doidap','day','thap'][n%6];else k=['xien','day','can','vong','thap','xien'][n%6];
   // never the same style twice in a row (fast cuts must look like real cuts)
   if(s.mayTu)k=s.mayTu;else if(k===last)k=['xien','day','can','doidap','vong'].find(x=>x!==last&&(x!=='doidap'||mot));
-  s.may={k,ben:n%2?1:-1};last=k;H.push(k);if(ai)LB[ai]=k;n++;}}
+  s.may={k,ben:n%2?1:-1};last=k;H.push(k);if(ai)LB[ai]=k;n++;
+  // comic stinger when someone's mood flips (spaced out so it stays a punchline)
+  if(ai&&e!==LE[ai]&&ST[e]&&s.t0-lastSt>3){tl.am.push({t:s.t0+.05,ten:ST[e][0],to:ST[e][1]});lastSt=s.t0;}if(ai)LE[ai]=e;
+  const m=MO[s.ci]||(MO[s.ci]={buon:0,n:0});m.n++;if(/buon|khoc|uam/.test(e))m.buon++;
+  // whip pan: every scene change between two acted shots, and every 4th cut inside a scene
+  if(pv&&CANH.includes(s.k)&&CANH.includes(pv.k)&&!s.zoom&&!pv.zoom&&(pv.ci!==s.ci||n%4===3)){s.lia=(nl++)%2?1:-1;if(pv.ci===s.ci)tl.am.push({t:s.t0-.06,ten:'vut',to:.7});}
+  pv=s;}
+ for(const k in MO){const m=MO[k];if(m.n>=3&&m.buon/m.n>=.45&&tl.canh[k])tl.canh[k].nhacKB='tram_lang';}}
 // interior bounds from the room's walls (null when the scene has no side walls)
 function phongKB(S){if(S._ph!==undefined)return S._ph;if(S.khung&&!S.ngoaiTroi){const[a,c]=S.khung;if(c[0]-a[0]<14&&c[0]-a[0]>2.5&&c[1]>2.2&&c[1]<6)return S._ph={xL:a[0],xR:c[0],z0:a[2],yT:c[1]};}let xL=-1e9,xR=1e9,z0=-1e9,yT=1e9,co=0;for(const[a,b]of S.vat||[]){const w=b[0]-a[0],d=b[2]-a[2],h=b[1]-a[1];if(h>2&&w<.5&&d>2){if(b[0]<0)xL=Math.max(xL,b[0]);else xR=Math.min(xR,a[0]);co++;}if(w>3&&d>2&&h<.5&&a[1]>2)yT=Math.min(yT,a[1]);if(w>3&&d>2&&b[1]<=.02&&a[1]<0)z0=Math.max(z0,a[2]);}return S._ph=co>=2&&xL>-1e8&&xR<1e8?{xL,xR,z0,yT}:null;}
 function gocMay(s,cam,L,t,S,D){const M=s.may;if(!M||M.k==='thang')return cam;const u=kep((t-s.t0)/Math.max(.5,s.t1-s.t0)),k=1-Math.pow(1-u,2.2),G=L.filter(n=>n.d.J&&(M.k==='mo'||!s.ai||!s.ai.length||s.ai.includes(n.p.ten))),A=G.length?G:L.filter(n=>n.d.J);if(!A.length)return cam;
@@ -363,3 +370,11 @@ function tienCanh(g,cam,s,S,D){if(s.may.k!=='mo')return;const R=camR(cam);if(!R)
  const sd=-s.may.ben,zc=1.5,xc=sd*.56*(W/2)/cam.f*zc*2,P=[cam.x+R[0][0]*xc+R[2][0]*zc,0,cam.z+R[0][2]*xc+R[2][2]*zc];if(R0&&(P[0]<R0.xL+.3||P[0]>R0.xR-.3||P[2]<R0.z0+.3))return;
  const V=KN.V||(KN.V=new VeVat(KN.N)),q=cam.yaw||0,cs=Math.cos(q),sn=Math.sin(q),Rt=p=>[p[0]*cs+p[2]*sn,p[1],-p[0]*sn+p[2]*cs],v=V.luoi('tien_cay'),f=p=>{const r=Rt(p);return[P[0]+r[0]*.6,r[1]*.55,P[2]+r[2]*.6];};
  const o=V.ve(cam,v,f,Rt,{nguoi:null,phong:null,B:{},vien:3});if(!o)return;g.save();g.filter='blur(10px)';g.drawImage(o,0,0);g.restore();}
+// ===== Whip-pan transitions (Thế giới khối): the frame slides with a motion smear across marked cuts =====
+function liaKB(c,t){const tl=TL_;if(!KB_||!KB_.khoi||!tl||!tl.shots)return;const S=tl.shots,i=S.findIndex(s=>t<s.t1);if(i<0)return;const s=S[i],nx=S[i+1],DI=.14,DO=.1;let o=0,dir=0;
+ if(s.lia&&t-s.t0<DI){const k=(t-s.t0)/DI;dir=s.lia;o=dir*(1-k)*(1-k)*.6;}else if(nx&&nx.lia&&nx.t0-t<DO){const k=1-(nx.t0-t)/DO;dir=nx.lia;o=-dir*k*k*.6;}
+ if(!dir)return;const w=c.width,h=c.height,K=liaKB.K||(liaKB.K=document.createElement('canvas'));if(K.width!==w||K.height!==h){K.width=w;K.height=h;}const kg=K.getContext('2d');kg.setTransform(1,0,0,1,0,0);kg.drawImage(c,0,0);
+ const g=c.getContext('2d'),x0=o*w,sp=Math.abs(o)*w*.16+w*.015;g.save();g.setTransform(1,0,0,1,0,0);g.filter='none';
+ for(let j=0;j<6;j++){g.globalAlpha=j?.17:1;const x=x0+dir*j*sp/5;for(const d of[0,-w,w])g.drawImage(K,x+d,0);}g.restore();}
+{const ve0=veKB;veKB=t=>{const c=ve0(t);try{liaKB(c,t);}catch(e){}return c;};}
+
