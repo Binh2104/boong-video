@@ -1,3 +1,8 @@
+// Camera rotation: cam.yaw (turn right +) and cam.pitch (look up +). camR gives the camera's right/up/forward
+// axes in world space, camQ maps a world point into camera space (x right, y up, z forward), camM is the GLSL mat3.
+const camR=cam=>{const y=cam.yaw||0,p=cam.pitch||0;if(!y&&!p)return null;const cy=Math.cos(y),sy=Math.sin(y),cp=Math.cos(p),sp=Math.sin(p),f=[sy*cp,sp,cy*cp],r=[cy,0,-sy];return[r,[f[1]*r[2]-f[2]*r[1],f[2]*r[0]-f[0]*r[2],f[0]*r[1]-f[1]*r[0]],f];};
+const camQ=(cam,p)=>{const d=[p[0]-cam.x,p[1]-cam.y,p[2]-cam.z],R=camR(cam);return R?R.map(a=>a[0]*d[0]+a[1]*d[1]+a[2]*d[2]):d;};
+const camM=cam=>{const R=camR(cam)||[[1,0,0],[0,1,0],[0,0,1]];return new Float32Array([...R[0],...R[1],...R[2]]);};
 // CẢNH: trời, mây, núi, tre, mái ngói, cỏ: vẽ bằng nét cọ code. Khung dọc 1080x1920.
 // Khung ngang (window.KHUNG_HINH='ngang' hoặc ?khung=ngang): khung ảo rộng 1920, cao 1920 như cũ; ảnh xuất 1920x1080 là dải giữa (từ KY).
 const NGANG=typeof window!=='undefined'&&(window.KHUNG_HINH==='ngang'||typeof location!=='undefined'&&/[?&]khung=ngang(&|$)/.test(location.search||''));
@@ -45,7 +50,7 @@ let L_;function chuanBi(){const mo=(c,b)=>{const r=cvs(c.width,c.height),g=r.get
 const nhieu=(x,y)=>Math.sin(x*1.3+Math.sin(y*.9)*1.7)+Math.sin(y*1.1+x*.6+2)+Math.sin(x*3.1-y*2.3)*.5;
 // cam {x,y,z,f,hor}; m: mức mờ 0|1 ; nền
 function nen(g,cam,o={}){const m=o.mo?'M':'N',f=cam.f/1500,h=cam.hor;g.drawImage(L_.troi,0,Math.min(0,(h-1350)*.6)-0,W,H);
- const lop=(c,d,s,dy)=>{const w=LW*s,x=((-cam.x*cam.f/d-w/2+W/2+(o.dx||0)*s)%w+w)%w;for(let q=x-w;q<W;q+=w)if(q+w>0)g.drawImage(c,q,h+dy-CT*s,w,1700*s);};const z=Math.pow(f,.55);
+ const lop=(c,d,s,dy)=>{const w=LW*s,x=((-cam.x*cam.f/d-(cam.yaw||0)*cam.f-w/2+W/2+(o.dx||0)*s)%w+w)%w;for(let q=x-w;q<W;q+=w)if(q+w>0)g.drawImage(c,q,h+dy-CT*s,w,1700*s);};const z=Math.pow(f,.55);
  lop(L_['may'+m],260,.92*z,30-(o.bay||0)*.1);lop(L_['nui'+m],120,.8*z,8);
  const G=g.createLinearGradient(0,h-260*z,0,h+20);G.addColorStop(0,'rgba(255,190,170,0)');G.addColorStop(1,'rgba(255,208,180,.55)');g.fillStyle=G;g.fillRect(0,h-260*z,W,290*z);
  lop(L_['lang'+m],52,.72*z,12);const G2=g.createLinearGradient(0,h-120*z,0,h+20);G2.addColorStop(0,'rgba(255,200,180,0)');G2.addColorStop(1,'rgba(255,214,190,.5)');g.fillStyle=G2;g.fillRect(0,h-120*z,W,150*z);lop(L_['gan'+m],26,.8*z,16);}

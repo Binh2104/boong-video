@@ -113,3 +113,7 @@ vat('tuong_gach','tường gạch đập',[],'dat',L=>tuongG(L,0));vat('tuong_ga
 vat('cua_pha','cửa gỗ đập',[],'dat',L=>cuaG(L,0));vat('cua_pha_vo','cửa gỗ vỡ',[],'dat',L=>cuaG(L,1));
 vat('kinh_pha','cửa kính đập',[],'dat',L=>kinhG(L,0));vat('kinh_pha_vo','cửa kính vỡ',[],'dat',L=>kinhG(L,1));
 vat('ban_pha','bàn gỗ đập',[],'dat',L=>banG(L,0));vat('ban_pha_vo','bàn gỗ gãy',[],'dat',L=>banG(L,1));
+
+// cây khối đặt sát máy quay làm tiền cảnh mờ
+vat('tien_cay','cây tiền cảnh',[],'dat',L=>{L.hop(-.24,0,-.24,.24,.42,.24,'#c9734a',1);L.hop(-.27,.38,-.27,.27,.46,.27,'#b5603c');L.hop(-.2,.42,-.2,.2,.45,.2,'#5a3a2a');L.hop(-.04,.45,-.04,.04,.95,.04,'#6b4a2e');
+ const G=['#3f9a4a','#4fb058','#357f3e','#5cc066'];[[0,1.2,0,.26],[-.22,1.0,.05,.2],[.2,1.05,-.04,.2],[.05,1.42,.02,.18],[-.12,1.3,-.14,.16],[.15,1.28,.14,.16],[-.2,.82,-.1,.14],[.22,.85,.1,.14]].forEach(([x,y,z,r],i)=>L.hop(x-r,y-r,z-r,x+r,y+r,z+r,G[i%4],1));});

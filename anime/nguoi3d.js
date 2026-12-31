@@ -4,7 +4,7 @@ in vec2 a;void main(){gl_Position=vec4(a,0,1);}`;
 const FS1=`#version 300 es
 precision highp float;precision highp int;
 layout(location=0) out vec4 oC;layout(location=1) out vec4 oN;
-uniform vec2 R;uniform float F,HOR;uniform vec3 CAM,L,VT;uniform mat3 YAW,TM,HM;uniform vec3 J[17];uniform sampler2D FACE,SHIRT;uniform float HC,BP,SC,BL,AP,NL,TD;uniform int KT;uniform vec3 PA[16],PS[16];uniform vec3 MS,MB,RIM,RD;uniform sampler2D RN;uniform float CO,VY,GH,RA,KV,BMU;uniform sampler2D PR;uniform vec3 BW,HL;uniform float KH;uniform int TK;uniform int PK;
+uniform vec2 R;uniform float F,HOR;uniform mat3 CR;uniform vec3 CAM,L,VT;uniform mat3 YAW,TM,HM;uniform vec3 J[17];uniform sampler2D FACE,SHIRT;uniform float HC,BP,SC,BL,AP,NL,TD;uniform int KT;uniform vec3 PA[16],PS[16];uniform vec3 MS,MB,RIM,RD;uniform sampler2D RN;uniform float CO,VY,GH,RA,KV,BMU;uniform sampler2D PR;uniform vec3 BW,HL;uniform float KH;uniform int TK;uniform int PK;
 // J: 0 hong 1 nguc 2 dau 3 vaiT 4 khuyuT 5 tayT 6 vaiP 7 khuyuP 8 tayP 9 hongT 10 goiT 11 coT 12 hongP 13 goiP 14 coP 15 huongbanT 16 huongbanP
 float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
 float el(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/k1;}
@@ -309,7 +309,7 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
 #ifdef PRE
  f=vec2(gl_FragCoord.x*8.,R.y-gl_FragCoord.y*8.);
 #endif
- vec3 rd=normalize(vec3((f.x-R.x*.5)/F,-(f.y-HOR)/F,1.));vec3 ro=YAW*(CAM-VT)/SC;rd=YAW*rd;
+ vec3 rd=normalize(vec3((f.x-R.x*.5)/F,-(f.y-HOR)/F,1.));vec3 ro=YAW*(CAM-VT)/SC;rd=YAW*(CR*rd);
  vec3 c=mix(J[0],J[2],.35);float B=dot(ro-c,rd),D=B*B-dot(ro-c,ro-c)+1.35*1.35;
 #ifdef PRE
  // lượt dò thô: mỗi ô 8x8 điểm chỉ đi một tia mập, để lượt sau khỏi đi lại từ đầu
@@ -406,11 +406,11 @@ class Nguoi3D{
  anh(t,cv){const g=this.g;g.bindTexture(g.TEXTURE_2D,t);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,cv);g.generateMipmap(g.TEXTURE_2D);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR_MIPMAP_LINEAR);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);}
  // cam {x,y,z,f,hor}; d: dáng từ dang(); box [x,y,w,h] vùng cần vẽ
  ve(cam,d,face,o={}){const g=this.g,w=this.c.width,h=this.c.height;this.anh(this.tF,face);
-  let b=[1e9,1e9,-1e9,-1e9];const y=d.yaw,cy=Math.cos(y),sy=Math.sin(y);d.J.slice(0,15).forEach((j,i)=>{const q=d.sc||1,X=(j[0]*cy+j[2]*sy)*q+d.vt[0]-cam.x,Z=(-j[0]*sy+j[2]*cy)*q+d.vt[2]-cam.z,Y=j[1]*q+d.vt[1],s=cam.f/Math.max(.2,Z),r=(i===2?.70:i<2?.46:.34)*s*q,px=w/2+X*s,py=cam.hor-(Y-cam.y)*s;b=[Math.min(b[0],px-r),Math.min(b[1],py-r),Math.max(b[2],px+r),Math.max(b[3],py+r)];});
+  let b=[1e9,1e9,-1e9,-1e9];const y=d.yaw,cy=Math.cos(y),sy=Math.sin(y);d.J.slice(0,15).forEach((j,i)=>{const q=d.sc||1,Q_=camQ(cam,[(j[0]*cy+j[2]*sy)*q+d.vt[0],j[1]*q+d.vt[1],(-j[0]*sy+j[2]*cy)*q+d.vt[2]]),X=Q_[0],Z=Q_[2],Y=Q_[1]+cam.y,s=cam.f/Math.max(.2,Z),r=(i===2?.70:i<2?.46:.34)*s*q,px=w/2+X*s,py=cam.hor-(Y-cam.y)*s;b=[Math.min(b[0],px-r),Math.min(b[1],py-r),Math.max(b[2],px+r),Math.max(b[3],py+r)];});
   const x0=Math.max(0,Math.floor(b[0])),y0=Math.max(0,Math.floor(b[1])),x1=Math.min(w,Math.ceil(b[2])),y1=Math.min(h,Math.ceil(b[3]));
   const gui=P=>{const U=n=>g.getUniformLocation(P,n);g.useProgram(P);g.uniform3fv(U('BW'),d.bat);g.uniform3fv(U('HL'),d.toc);g.activeTexture(g.TEXTURE3);g.bindTexture(g.TEXTURE_2D,P===this.p0?this.tN0:this.tP);g.uniform1i(U('PR'),3);
   
-  g.uniform2f(U('R'),w,h);g.uniform1f(U('F'),cam.f);g.uniform1f(U('HOR'),cam.hor);g.uniform3f(U('CAM'),cam.x,cam.y,cam.z);g.uniform3fv(U('VT'),d.vt);g.uniform3fv(U('L'),o.L||[-.55,.62,-.56]);
+  g.uniform2f(U('R'),w,h);g.uniform1f(U('F'),cam.f);g.uniform1f(U('HOR'),cam.hor);g.uniformMatrix3fv(U('CR'),false,camM(cam));g.uniform3f(U('CAM'),cam.x,cam.y,cam.z);g.uniform3fv(U('VT'),d.vt);g.uniform3fv(U('L'),o.L||[-.55,.62,-.56]);
   g.uniformMatrix3fv(U('YAW'),false,d.YAW);g.uniformMatrix3fv(U('TM'),false,d.TM);g.uniformMatrix3fv(U('HM'),false,d.HM);g.uniform3fv(U('J'),d.J.flat());
   g.uniform1f(U('HC'),+d.hc||0);g.uniform1f(U('BP'),o.khongBaLo?0:1);g.uniform3fv(U('MS'),o.MS||[1,1,1]);g.uniform3fv(U('MB'),o.MB||[1,1,1]);g.uniform3fv(U('RIM'),o.RIM||[1,.72,.52]);g.uniform3fv(U('RD'),o.RD||[.85,.35,.45]);g.uniform1f(U('CO'),o.phong?1:0);{const k=o.vai||VAI.nam;g.uniform1f(U('SC'),d.sc||1);g.uniform1f(U('BL'),k.bung||0);g.uniform1f(U('AP'),k.tapde?1:0);g.uniform1f(U('NL'),(o.non??k.non)?1:0);g.uniform1f(U('TD'),k.taydai?1:0);g.uniform1i(U('KT'),k.toc);g.uniform1f(U('KH'),k.khoi?1:0);g.uniform1i(U('TK'),k.tocK||0);g.uniform1i(U('PK'),k.khoi?k.pk||0:0);g.uniform1f(U('BMU'),k.toc===8&&k.mu?.id==='luoi_trai'&&!(o.non??k.non)?1:0);g.uniform1f(U('VY'),d.gh?0:(k.vay||0));g.uniform1f(U('GH'),d.gh?1:0);g.uniform1f(U('RA'),k.rau||0);g.uniform1f(U('KV'),k.bang||k.toc===2?1:0);const M=mauVai(k,+d.hc||0,o.tat);g.uniform3fv(U('PA'),M[0]);g.uniform3fv(U('PS'),M[1]);}g.activeTexture(g.TEXTURE2);g.bindTexture(g.TEXTURE_2D,o.phong||this.tN0);g.uniform1i(U('RN'),2);g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,this.tF);g.uniform1i(U('FACE'),0);g.activeTexture(g.TEXTURE1);g.bindTexture(g.TEXTURE_2D,this.tS);g.uniform1i(U('SHIRT'),1);
   };
