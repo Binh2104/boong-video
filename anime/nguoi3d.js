@@ -376,6 +376,8 @@ void main(){vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y);
  if(m>8.5&&m<9.5){vec3 q=TM*(p-(J[8]+normalize(J[8]-J[7])*.10))-vec3(-.01,.05,.03);float k=abs(length(q.xy-vec2(0,-.005))-.026)-.006;k=min(k,max(abs(q.y-.058)-.006,abs(q.x)-.045));k=min(k,max(abs(q.y+.06)-.005,abs(q.x)-.03));ink=vec4(vec3(1.,.82,.35),1.)*smoothstep(.003,-.001,k);}
  // vien sang nguoc troi chieu
  float rim=1.-max(0.,dot(n,-rd));float side=dot(n,normalize(YAW*RD));col=mix(col,RIM,smoothstep(.62,.68,rim)*smoothstep(.35,.45,side)*.85);
+ // blocky: back light opposite the key light (crisp toon band) plus a soft fresnel lift, so toys separate from the set
+ if(KH>.5){vec3 lb=normalize(YAW*vec3(-L.x,.3,-L.z));float bk=smoothstep(-.15,.35,dot(n,lb));col+=RIM*(smoothstep(.56,.64,rim)*bk*.42+pow(rim,3.)*(.10+.12*bk));}
  col=mix(col,ink.rgb/max(ink.a,.001)*mix(vec3(.74,.70,.86)*mix(MB,vec3(1),.35),mix(MS,vec3(1),.4),li),ink.a);
  oC=vec4(col,1.);oN=vec4(n*.5+.5,t*SC+m*20.);}
 #endif`.replace(/ if\(m<1\.5&&length\(hp\)<\.42\)\{vec3 fn[^\n]*\n/,'').replace(/ if\(m>8\.5\)\{vec2 q[^\n]*\n/,'');

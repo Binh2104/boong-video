@@ -21,9 +21,20 @@ def mo(p, khung=None):
     pg = b.new_page(); pg.set_default_timeout(0); loi = []
     if khung == 'ngang': pg.add_init_script("window.KHUNG_HINH='ngang'")
     pg.on('pageerror', lambda e: loi.append(str(e))); pg.goto(f'file://{O}/phim.html'); pg.evaluate('san()'); return b, pg, loi
-DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
+DOC = "([s,o])=>{window.kb=docKB(s,o);return{ten:kb.ten,kieu:kb.kieu,khoi:kb.khoi,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
 def tuy(job): return {'kieu': job.get('che', ''), 'khoi': job.get('che') == 'khoi', 'giongKe': job.get('giong_ke') or None}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
+TOC_KHOI = float(os.environ.get('TOC_KHOI', '1.2'))
+def cat_lang(x, sr):
+    """Trim leading/trailing silence of one line, keeping a short pad and tiny fades."""
+    h = sr // 100; k = len(x) // h
+    if k < 5: return x
+    e = np.sqrt((x[:k * h].reshape(k, h) ** 2).mean(1)); m = float(e.max())
+    if m < 1e-4: return x
+    q = np.nonzero(e > max(.003, .03 * m))[0]; a = max(0, q[0] * h - int(.05 * sr)); b = min(len(x), (q[-1] + 1) * h + int(.08 * sr))
+    y = x[a:b].astype(np.float32).copy(); f = min(len(y) // 4, int(.008 * sr))
+    if f > 1: y[:f] *= np.linspace(0, 1, f, dtype=np.float32); y[-f:] *= np.linspace(1, 0, f, dtype=np.float32)
+    return y
 def giong(job, tam):
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
@@ -31,7 +42,8 @@ def giong(job, tam):
         b, pg, loi = mo(p, job.get('khung')); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
         G, kt = D.doc_giong(kb['loi'], tam)
-        if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
+        if kb.get('khoi'): G = [nhanh(cat_lang(x, D.SR), TOC_KHOI, D.SR) for x in G]   # blocky: fast short-form narration, no dead air
+        elif kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
         subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', f'{tam}/tieng.m4a'], check=True)
@@ -66,7 +78,7 @@ def ghep(tam, out):
     open(f'{tam}/ds.txt', 'w').write(''.join(f"file 'hinh_{k:03d}.mp4'\n" for k in range(n))); subprocess.run([FF, '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', f'{tam}/ds.txt', '-i', f'{tam}/tieng.m4a', '-map', '0:v', '-map', '1:a', '-c', 'copy', '-shortest', '-movflags', '+faststart', f'{out}/{ten}.mp4'], check=True)
     os.replace(f'{tam}/bia_doc.jpg', f'{out}/bia_doc.jpg')
     return {'ok': True, 'loai': 'anime', 'che': d['job'].get('che', ''), 'kieu': d['kb']['kieu'], 'title': d['kb']['ten'], 'seconds': round(d['T'], 1), 'file': ten + '.mp4', 'co_doc': True, 'khung': 'ngang' if d['job'].get('khung') == 'ngang' else 'doc', 'canh_bao': d['kb']['bao'][:30], 'bai': d['kb']['bai'][:3000], 'doc_chua_ro': d['doc_chua_ro'], 'cau_mat_tieng': d['cau_mat_tieng'], 'chua_kiem_giong': d['chua_kiem_giong'], 'phut_dung': round((time.time() - d['t0']) / 60, 1), 'script': d['job']['script']}
-XEM = '''([s,o,b])=>{const kb=docKB(s,o);if(!kb.loi.length)return null;dungKB(kb,kb.loi.map(l=>Math.max(.7,l.loi.split(/\\s+/).length/(kb.kieu==='ke'?4.6:4.2))));ENV_=[.5];
+XEM = '''([s,o,b])=>{const kb=docKB(s,o);if(!kb.loi.length)return null;dungKB(kb,kb.loi.map(l=>Math.max(.7,l.loi.split(/\\s+/).length/(kb.khoi?5.2:kb.kieu==='ke'?4.6:4.2))));ENV_=[.5];
  const S=TL_.shots.filter(s=>s.t1-s.t0>.7).slice(0,60),V=kb.tuVe.slice(0,12),n=S.length+V.length,cot=NGANG?4:6,w=NGANG?640:360,h=NGANG?360:640,a=cvs(cot*w,Math.ceil(n/cot)*h),g=a.getContext('2d');window.XT={S,V,cot,w,h,a,g};return{n:S.length,ve:V.map(v=>v.id),cot,tong:n,ten:kb.ten};}'''
 XEM1 = '''i=>{const{S,V,cot,w,h,g}=XT,x=i%cot*w,y=(i/cot|0)*h;if(i<S.length){const s=S[i];g.drawImage(veKB(s.t0+(s.t1-s.t0)*.6),x,y,w,h);}else{const v=V[i-S.length];if(v.loai==='nguoi'){const q=Math.round(h*9/16);g.fillStyle='#e6eef4';g.fillRect(x,y,w,h);g.drawImage(anhVai(v.id,q,h),x+(w-q)/2,y,q,h);}else if(v.loai==='do'){g.fillStyle='#efe3ce';g.fillRect(x,y,w,h);g.drawImage(anhVat(v.id,360),x,y+(h-w)/2,w,w);}else{xemCanh(v.id,undefined,1,0);g.drawImage(C,0,NGANG?430:0,W,KH,x,y,w,h);}}}'''
 def xem(job, out):
