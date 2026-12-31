@@ -87,3 +87,15 @@ function khoiVai(kb){
  for(const[a,id]of Object.entries(kb.vai)){if(VAI[id]&&VAI[id].khoi)continue;
   const L=[a,(VAI[id]||{}).ten||''].map(x=>x.normalize('NFC').toLowerCase().trim()),m=KHOI_GOI.find(([r,k])=>!da.has(k)&&L.some(x=>r.test(x)));
   const k=m?m[1]:khoiHoa(id);da.add(k);kb.vai[a]=k;}}
+
+// Áo in hoạ tiết cho vai khối. Tấm vải 2048x1024: mặt trước nằm trong x 293..731, y 113..920 (giữa ngực ~ y 380).
+const AO_KHOI={
+ khoi_set(g){g.fillStyle='#ffd23a';g.beginPath();g.arc(512,380,118,0,7);g.fill();g.lineWidth=14;g.strokeStyle='#1c5a3a';g.stroke();g.fillStyle='#1d1a24';g.beginPath();[[540,282],[452,398],[506,398],[478,480],[574,352],[516,352]].forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill();
+  g.fillStyle='rgba(255,255,255,.85)';g.fillRect(300,860,430,22);},
+ khoi_tim(g){const R=(x,y,s,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(x,y+s*.9);g.bezierCurveTo(x-s*1.4,y-s*.1,x-s*.6,y-s*1.1,x,y-s*.35);g.bezierCurveTo(x+s*.6,y-s*1.1,x+s*1.4,y-s*.1,x,y+s*.9);g.fill();};
+  for(let i=0;i<26;i++){const x=320+(i*97)%400,y=160+((i*53)%9)*80;R(x,y,16,'rgba(255,240,250,.75)');}R(512,400,92,'#ff5d8f');g.lineWidth=10;g.strokeStyle='#7a2a5a';g.stroke();R(512,392,40,'#fff4f8');
+  g.fillStyle='#fff4f8';for(const x of[490,534])for(const y of[180,240]){g.beginPath();g.arc(x,y,10,0,7);g.fill();}},
+ khoi_soc(g){for(let y=520;y<900;y+=92){g.fillStyle='rgba(255,255,255,.88)';g.fillRect(280,y,470,40);}g.font='bold 250px sans-serif';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(512,360);g.scale(-1,1);g.fillStyle='#ffd23a';g.fillText('7',0,0);g.lineWidth=12;g.strokeStyle='#1f2a5e';g.strokeText('7',0,0);g.restore();
+  g.save();g.translate(1536,420);g.scale(-1,1);g.font='bold 320px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd23a';g.fillText('7',0,0);g.restore();}};
+{const cu=aoCua;aoCua=id=>{const k=(VAI[id]||{}).aoK;if(!AO_KHOI[k])return cu(id);if(_AO[k])return _AO[k];const c=cvs(2048,1024),g=c.getContext('2d');AO_KHOI[k](g);return _AO[k]=c;};}
+VAI.khoi_toi.aoK='khoi_set';VAI.khoi_em_gai.aoK='khoi_tim';VAI.khoi_ban_than.aoK='khoi_soc';
