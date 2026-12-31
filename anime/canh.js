@@ -1,5 +1,7 @@
 // CẢNH: trời, mây, núi, tre, mái ngói, cỏ: vẽ bằng nét cọ code. Khung dọc 1080x1920.
-const W=1080,H=1920;const sr=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+// Khung ngang (window.KHUNG_HINH='ngang' hoặc ?khung=ngang): khung ảo rộng 1920, cao 1920 như cũ; ảnh xuất 1920x1080 là dải giữa (từ KY).
+const NGANG=typeof window!=='undefined'&&(window.KHUNG_HINH==='ngang'||typeof location!=='undefined'&&/[?&]khung=ngang(&|$)/.test(location.search||''));
+const W=NGANG?1920:1080,H=1920,KH=NGANG?1080:1920;const sr=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
 const cvs=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c;};const kep=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mem=x=>{x=kep(x);return x*x*(3-2*x);},tr=(a,b,k)=>a+(b-a)*k;
 const mix=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const A=p(a),B=p(b);return'#'+A.map((x,i)=>Math.round(tr(x,B[i],kep(k))).toString(16).padStart(2,'0')).join('');};
 const LW=2600,CT=1500; // mỗi lớp rộng 2600, chân trời của lớp ở CT
@@ -43,7 +45,7 @@ let L_;function chuanBi(){const mo=(c,b)=>{const r=cvs(c.width,c.height),g=r.get
 const nhieu=(x,y)=>Math.sin(x*1.3+Math.sin(y*.9)*1.7)+Math.sin(y*1.1+x*.6+2)+Math.sin(x*3.1-y*2.3)*.5;
 // cam {x,y,z,f,hor}; m: mức mờ 0|1 ; nền
 function nen(g,cam,o={}){const m=o.mo?'M':'N',f=cam.f/1500,h=cam.hor;g.drawImage(L_.troi,0,Math.min(0,(h-1350)*.6)-0,W,H);
- const lop=(c,d,s,dy)=>{const w=LW*s,x=((-cam.x*cam.f/d-w/2+W/2+(o.dx||0)*s)%w+w)%w;for(const q of[x-w,x])if(q<W&&q+w>0)g.drawImage(c,q,h+dy-CT*s,w,1700*s);};const z=Math.pow(f,.55);
+ const lop=(c,d,s,dy)=>{const w=LW*s,x=((-cam.x*cam.f/d-w/2+W/2+(o.dx||0)*s)%w+w)%w;for(let q=x-w;q<W;q+=w)if(q+w>0)g.drawImage(c,q,h+dy-CT*s,w,1700*s);};const z=Math.pow(f,.55);
  lop(L_['may'+m],260,.92*z,30-(o.bay||0)*.1);lop(L_['nui'+m],120,.8*z,8);
  const G=g.createLinearGradient(0,h-260*z,0,h+20);G.addColorStop(0,'rgba(255,190,170,0)');G.addColorStop(1,'rgba(255,208,180,.55)');g.fillStyle=G;g.fillRect(0,h-260*z,W,290*z);
  lop(L_['lang'+m],52,.72*z,12);const G2=g.createLinearGradient(0,h-120*z,0,h+20);G2.addColorStop(0,'rgba(255,200,180,0)');G2.addColorStop(1,'rgba(255,214,190,.5)');g.fillStyle=G2;g.fillRect(0,h-120*z,W,150*z);lop(L_['gan'+m],26,.8*z,16);}
@@ -63,7 +65,7 @@ function tia(g,cx,cy,t,M,n=150,r0=230){const R=sr(Math.floor(t*12)*13+1);g.fillS
 function chu(g,s,x,y,co_,mau,o={}){g.save();g.translate(x,y);g.transform(1,-.05,-.16,1,0,0);g.scale(o.k||1,o.k||1);g.font=`900 ${co_}px T`;g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=co_*.26;g.strokeStyle=o.v||'#160a18';g.strokeText(s,0,0);g.fillStyle=mau;g.fillText(s,0,0);g.restore();}
 let GR;function phu(g,o={}){const v=g.createRadialGradient(W/2,H*.48,560,W/2,H*.5,1260);v.addColorStop(0,'rgba(20,8,50,0)');v.addColorStop(1,'rgba(20,8,50,.5)');g.fillStyle=v;g.fillRect(0,0,W,H);if(!GR){GR=cvs(540,960);const q=GR.getContext('2d'),d=q.createImageData(540,960),R=sr(3);for(let i=0;i<d.data.length;i+=4){const x=R()*255;d.data[i]=d.data[i+1]=d.data[i+2]=x;d.data[i+3]=9;}q.putImageData(d,0,0);}g.drawImage(GR,0,0,W,H);
  const l=g.createRadialGradient(-80,260,20,-80,260,1150);l.addColorStop(0,'rgba(255,186,120,.42)');l.addColorStop(1,'rgba(255,160,120,0)');g.save();g.globalCompositeOperation='screen';g.fillStyle=l;g.fillRect(0,0,W,H);g.restore();}
-const C=cvs(W,H),G0=C.getContext('2d');const T=11.5;
+const C=cvs(W,H),G0=C.getContext('2d'),CO=NGANG?cvs(W,KH):C;const T=11.5;
 const TAY0=[.1,.14,.3];
 function ve(t){const g=G0;g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;const ta=Math.floor(t*12+.001)/12;const N=L_.N;
  if(t<3.4){ // 1: đi trên đê

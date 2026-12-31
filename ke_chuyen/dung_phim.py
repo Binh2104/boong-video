@@ -138,6 +138,8 @@ def ghep(*q):
 def tieng(ten):
     t = t_(.35)
     return {
+        'scratch': lambda: (lambda u: (np.sin(2 * np.pi * np.cumsum(260 + 1500 * np.abs(np.sin(u * 11))) / SR) * .55 + on(len(u) / SR, 900, 5000) * .45) * np.exp(-3.2 * u) * np.minimum(1, u / .004))(t_(.5)) * .5,
+        'tua': lambda: ghep((0, hinh(on(1.9, 2200, 7500), 1), .07), *[(k * .1, np.sin(2 * np.pi * (1500 + (k % 4) * 260) * t_(.07)) * np.exp(-28 * t_(.07)), .22) for k in range(19)]),
         'vut': lambda: hinh(on(.5, 400, 4500), 2) * .35, 'vut_nhe': lambda: hinh(on(.35, 600, 3500), 2) * .16, 'bup': lambda: np.sin(2 * np.pi * (420 * t_(.12) + 2600 * t_(.12) ** 2)) * np.exp(-32 * t_(.12)) * .22,
         'vo': lambda: ghep((0, hinh(on(.09, 1500, 9000), .4), .5), (0, np.sin(2 * np.pi * 120 * t) * np.exp(-26 * t), .4), *[(.02 + .045 * k, np.sin(2 * np.pi * (2300 + (k * 937) % 2900) * t_(.3)) * np.exp(-(17 + k) * t_(.3)), .13 - .009 * k) for k in range(9)]),
         'chuongxe': lambda: ghep(*[(k, sum(np.sin(2 * np.pi * f * t_(.7)) * a for f, a in ((2093, .6), (4210, .22))) * np.exp(-6 * t_(.7)), .16) for k in (0, .13, .4, .53)]),
