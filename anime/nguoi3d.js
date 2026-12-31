@@ -171,6 +171,23 @@ vec2 map(vec3 p){
  return r;}
 // KHỐI ĐỒ CHƠI: đầu, thân, tay chân là hộp bo góc. TK: kiểu tóc khối.
 float sb(vec3 p,vec3 a,vec3 b,vec2 r,float rr,float ea,float eb,vec3 X){vec3 d=b-a;float L=max(length(d),1e-4);d/=L;vec3 R=abs(dot(d,X))>.85?vec3(0,0,1)*TM:X;vec3 z=normalize(cross(R,d)),x=cross(d,z),q=p-a;return bx(vec3(dot(q,x),dot(q,d)-(L+eb-ea)*.5,dot(q,z)),vec3(r.x,(L+ea+eb)*.5,r.y),rr);}
+float cpT(vec3 p,vec3 a,vec3 b,float ra,float rb){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-mix(ra,rb,h);}
+float elK(vec3 p,vec3 r){float k0=length(p/r),k1=length(p/(r*r));return k0*(k0-1.)/max(k1,1e-4);}
+// sculpted (soft) hair for blocky heads: a puffy cap plus locks, kept off the face
+float tocMem(vec3 h,int k){
+ float c=k==15||k==20?-.30:k==16||k==18?-.12:-.03;float cut=mix(-.02,c,smoothstep(.02,-.16,h.z));
+ vec3 cr=k==17?vec3(.30,.25,.29):vec3(.285,.235,.275);float t=elK(h-vec3(0,.095,-.012),cr);
+ if(k==13){t=sm(t,cpT(h,vec3(-.07,.29,.13),vec3(.24,.15,.27),.075,.035),.05);t=sm(t,cpT(h,vec3(-.02,.27,.18),vec3(.17,.10,.285),.06,.03),.04);t=sm(t,cpT(h,vec3(-.10,.26,.10),vec3(-.27,.14,.20),.06,.03),.04);t=sm(t,cpT(h,vec3(.05,.12,-.22),vec3(.0,-.06,-.28),.07,.03),.05);t=max(t,-cpT(h,vec3(-.075,.36,.20),vec3(-.075,.36,-.25),.012,.012));}
+ if(k==14){for(int i=0;i<7;i++){float a=float(i)*.9-2.7,e=.55+.25*float(i%2);vec3 d=normalize(vec3(sin(a)*.8,1.1-.35*float(i%3),cos(a)*.7-.35));t=sm(t,cpT(h,vec3(0,.16,-.03)+d*.14,vec3(0,.16,-.03)+d*(.30+.08*e),.075,.008),.035);}t=sm(t,cpT(h,vec3(.02,.24,.17),vec3(.18,.10,.27),.06,.01),.03);t=sm(t,cpT(h,vec3(-.04,.24,.17),vec3(-.16,.09,.27),.055,.01),.03);}
+ if(k==15){t=sm(t,elK(h-vec3(0,-.13,-.12),vec3(.26,.34,.14)),.06);for(int s=-1;s<=1;s+=2){float x=float(s);t=sm(t,cpT(h,vec3(x*.22,.12,.06),vec3(x*.25,-.34,.11),.06,.035),.05);}t=sm(t,cpT(h,vec3(.0,.28,.15),vec3(.16,.09,.27),.065,.03),.04);t=sm(t,cpT(h,vec3(-.02,.28,.15),vec3(-.15,.10,.27),.06,.03),.04);}
+ if(k==16){for(int i=0;i<6;i++){float f=float(i)/5.;vec3 q=vec3(.02*sin(f*3.),.25-f*.48,-.25-.12*sin(f*2.6));t=sm(t,length(h-q)-mix(.09,.035,f),.05);}t=sm(t,cpT(h,vec3(.02,.27,.16),vec3(.17,.10,.27),.06,.03),.04);}
+ if(k==17){for(int i=0;i<14;i++){float a=float(i)*2.39996,y=.12+.20*fract(float(i)*.618);vec3 q=vec3(sin(a)*.25*(1.-y*.9),y+.08,cos(a)*.24*(1.-y*.9)-.02);t=sm(t,length(h-q)-.085,.03);}}
+ if(k==18){t=sm(t,length(h-vec3(0,.33,-.12))-.11,.05);t=sm(t,cpT(h,vec3(-.06,.28,.15),vec3(.20,.12,.27),.07,.03),.05);t=max(t,-cpT(h,vec3(-.06,.36,.22),vec3(-.06,.36,-.2),.01,.01));}
+ if(k==19){for(int i=0;i<8;i++){float a=float(i)*2.1+.4;vec3 d=normalize(vec3(sin(a),.9+.3*float(i%2),cos(a)*.8+.2));t=sm(t,cpT(h,vec3(0,.2,0)+d*.12,vec3(0,.2,0)+d*.27,.06,.012),.035);}}
+ if(k==20){for(int s=-1;s<=1;s+=2)for(int i=0;i<4;i++){float f=float(i)/3.;t=sm(t,length(h-vec3(float(s)*(.29+.04*f),.10-f*.26,-.04))-mix(.075,.04,f),.04);}t=sm(t,cpT(h,vec3(.0,.28,.15),vec3(.13,.11,.27),.06,.03),.04);t=sm(t,cpT(h,vec3(-.02,.28,.15),vec3(-.13,.11,.27),.06,.03),.04);}
+ if(k==21){t=elK(h-vec3(0,.085,-.03),vec3(.27,.215,.27));t=sm(t,elK(h-vec3(0,.21,-.02),vec3(.22,.10,.24)),.06);}
+ t=max(t,-max(.105-h.z,h.y-.075));if(k!=15&&k!=20)t=max(t,cut-h.y);else t=max(t,-.36-h.y);
+ return t;}
 vec2 mapKhoi(vec3 p){
  vec2 r=vec2(9.,0.);
  vec3 h=HM*(p-J[2])-vec3(0,-.075,0);float hb=length(h)-.62;
@@ -192,6 +209,7 @@ vec2 mapKhoi(vec3 p){
   if(TK==7)t=min(t,bx(h-vec3(-.01,.205,.01),vec3(.236,.07,.226),.05));
   if(TK==9){t=max(sh,min(min(.105-h.y,back),max(.168-abs(h.x),.0-h.y)));t=max(t,-bx(h-vec3(-.075,.25,.0),vec3(.007,.03,.26),.003));t=min(t,bx(h-vec3(.0875,.218,.005),vec3(.1525,.052,.222),.04));t=min(t,bx(vec3(h.x-.07,h.y-.16+.18*(h.x-.07),h.z-.212),vec3(.165,.04,.032),.025));}
   if(TK==8)t=max(max(sh-.012,h.z-.03),max(max(-.08-h.y,h.y-.05),min(.18-abs(h.x),h.z+.10)));
+  if(TK>=13)t=tocMem(h,TK);
   if((PK&28)!=0)t=max(t,h.y-.165);
   r=u(r,t,5.);
   if(PK>0){vec3 ah=vec3(abs(h.x),h.yz);
@@ -275,6 +293,7 @@ vec3 vanK(vec3 col,vec3 p,vec3 n,int mi,vec3 bp,float li,vec3 a,vec3 sh){
   for(int j=0;j<3;j++){float z0=.042+float(j)*.022;lace=max(lace,max(lnK(zz-z0-xx*.55,.007),lnK(zz-z0+xx*.55,.007)));}
   col=mix(col,lum<.45?vec3(.92,.90,.86):vec3(.22,.20,.28),lace*top*.9);
  }
+ if(mi==5&&TK>=13){vec3 hh=HM*(p-J[2])+vec3(0,.075,0);float st=fract(atan(hh.x,hh.z+.05)*5.73+hh.y*2.);col=mix(col,sh*.55,lnK(st-.5,.2)*.3);float gl=smoothstep(.80,.95,dot(n,normalize(vec3(-.35,.78,.52))));col=mix(col,mix(a,vec3(1),.45),gl*li*.55);}
  if(mi==5&&TK==9){vec3 hh=HM*(p-J[2])+vec3(0,.075,0);float st=n.y>.45?fract((hh.x-.075)*24.):fract((hh.x+hh.y*.9)*22.),on=max(step(.45,n.y),step(.5,n.z)*step(.2,hh.z));col=mix(col,sh*.6,lnK(st-.5,.12)*.28*on);col=mix(col,vec3(.62,.66,.78)*MS,smoothstep(.55,.85,n.y)*lnK(hh.z-.06,.07)*li*.45);}
  if(mi==11&&bp.y<.62){
   float sk=bp.y<.213?1.:0.,bi=bp.y>.257?1.:0.;float e=sk>.5?min(.152-ax,bp.y+.16):min(.105-ax,.46-bp.y);
