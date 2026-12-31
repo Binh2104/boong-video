@@ -57,7 +57,7 @@ function co(g,cam,t,gan,xa,o={}){const h=cam.hor;if(!o.khong){const G=g.createLi
   g.fillStyle=mau;g.beginPath();g.moveTo(px-w,py+3);g.quadraticCurveTo(px-w*.6+tip*.3,py-hh*.55,px+tip,py-hh);g.quadraticCurveTo(px+w*.8+tip*.35,py-hh*.5,px+w,py+3);g.fill();
   if(b[5]<.012&&z<9){g.fillStyle=b[4]<.5?'#fff6e0':'#ffb3c6';for(let k=0;k<5;k++){const a=k*1.257;g.beginPath();g.ellipse(px+tip+Math.cos(a)*s*.013,py-hh+Math.sin(a)*s*.011,s*.012,s*.009,a,0,7);g.fill();}g.fillStyle='#ffc23d';g.beginPath();g.arc(px+tip,py-hh,s*.007,0,7);g.fill();}}}
 function canhHoa(g,t,s=1){for(const p of L_.hoa){const x=((p[0]*1500+t*(90+90*p[2])+Math.sin(t*1.3+p[3]*9)*60)%1400)-160,y=((p[1]*2100+t*(70+60*p[3]))%2100)-90,r=(6+14*p[2])*s,a=t*(1.5+p[3]*2)+p[0]*9;g.save();g.translate(x,y);g.rotate(a);g.scale(1,.35+.6*Math.abs(Math.cos(a*1.4)));g.fillStyle=p[3]<.6?'#ffc1cf':'#ffe2b0';g.beginPath();g.moveTo(-r,0);g.quadraticCurveTo(0,-r*.9,r,0);g.quadraticCurveTo(0,r*.9,-r,0);g.fill();g.restore();}}
-function bongDat(g,cam,x,z,r,a=.45){const s=cam.f/(z-cam.z);g.save();g.globalAlpha=a;g.fillStyle='#062b3a';g.filter='blur(7px)';g.beginPath();g.ellipse(W/2+(x-cam.x+.12)*s,cam.hor+cam.y*s,r*s,r*s*.24,0,0,7);g.fill();g.restore();}
+function bongDat(g,cam,x,z,r,a=.45,dx=.12){const s=cam.f/(z-cam.z);g.save();g.globalAlpha=a;g.fillStyle='#062b3a';g.filter='blur(7px)';g.beginPath();g.ellipse(W/2+(x-cam.x+dx)*s,cam.hor+cam.y*s,r*s,r*s*.24,0,0,7);g.fill();g.restore();}
 // lửa phẳng có viền
 function lua(g,x,y,w,h,t,M,s0=0){const lo=(k,mau,ho,vi)=>{const n=5,P=[];for(let i=0;i<n;i++){const u=(i+.5)/n*2-1,c=(1-u*u*.72)*(.86+.14*Math.sin(t*9+i*2.4+s0))*[.62,.98,.74,1.0,.6][i];P.push([x+u*w*k,y-h*k*c*ho,x+(i/n*2-1)*w*k,x+((i+1)/n*2-1)*w*k]);}const p=new Path2D();p.moveTo(x-w*k*.86,y);P.forEach((q,i)=>{const d=Math.sin(t*7+i*1.7+s0)*w*.10;const vy=y-h*k*.20*(1.2-Math.abs(i/n*2-1));p.bezierCurveTo(q[2]-w*.03*k,y-h*k*.32,q[0]+d-w*.15,q[1]+h*.13*k,q[0]+d,q[1]);p.bezierCurveTo(q[0]+d+w*.03,q[1]+h*.20*k,q[3]+w*.03*k,y-h*k*.42,q[3]*.98+x*.02,vy);});p.lineTo(x+w*k*.86,y);p.closePath();if(vi){g.lineWidth=20;g.lineJoin='round';g.strokeStyle=vi;g.stroke(p);}g.fillStyle=mau;g.fill(p);};lo(1,M[0],1,M[3]);lo(.76,M[1],.86);lo(.5,M[2],.72);}
 // dải cọ xoáy quanh người
@@ -230,7 +230,7 @@ function veCanh(S,g,cam,nguoi,t,o={}){const B={...BUOI[S.b],...(S.chinh||{}),...
  const bong=nguoi.flatMap(n=>cauNguoi(n.d)).slice(0,40);q.drawImage(S.P.ve(cam,bong,{neo:0,cw:S.cw||[0,1.8,4],cs:hs(S.cs,S.b)??0,den:(hs(S.sang,S.b)??(S.den&&S.b!=='sang'&&S.b!=='chieu'?1:0))*(B.trung?0:1),vien:o.vienNen||2,t,ngoai:S.ngoaiTroi||B.trung||0,huong:B.huong,nang:B.nang,amb:B.amb,mauSuong:B.mauSuong,mauTroi:B.mauTroi,suong:S.ngoaiTroi?B.suong:(S.suong||0)}),0,0);
  if(o.mo){const m=S.am_||(S.am_=cvs(W/2,H/2)),y=m.getContext('2d');y.filter=`blur(${o.mo/2}px)`;y.drawImage(S.a,-7,-7,W/2+14,H/2+14);y.filter='none';}}
  g.drawImage(o.mo?S.am_:S.a,0,0,W,H);const N=KN.N;
- [...nguoi].sort((a,b)=>b.d.vt[2]-a.d.vt[2]).forEach(n=>{N.anh(N.tS,n.ao||aoCua(n.vai));if(S.bongDat)bongDat(g,cam,n.d.vt[0],n.d.vt[2],.32*n.d.sc);g.drawImage(N.ve(cam,n.d,n.mat(),{vien:o.vien||5,khongBaLo:n.balo?0:1,vai:S.ngoaiTroi||!(VAI[n.vai]||{}).non?VAI[n.vai]||VAI.nam:{...VAI[n.vai],non:0},phong:S.P.tN,L:B.huong?[B.huong[0],B.huong[1]*.8,-.62]:[-.35,.72,-.60],MS:B.MS,MB:B.MB,RIM:B.RIM,RD:[.75,.5,.45],tat:n.tat,non:n.non}),0,0);if((VAI[n.vai]||{}).mu)veMu(S,g,cam,n,B,o);if(n.do&&!n.d.hc)veCam(S,g,cam,n,B,o);});
+ [...nguoi].sort((a,b)=>b.d.vt[2]-a.d.vt[2]).forEach(n=>{N.anh(N.tS,n.ao||aoCua(n.vai));if(S.bongDat)bongDat(g,cam,n.d.vt[0],n.d.vt[2],.32*n.d.sc,.45,0);g.drawImage(N.ve(cam,n.d,n.mat(),{vien:o.vien||5,khongBaLo:n.balo?0:1,vai:S.ngoaiTroi||!(VAI[n.vai]||{}).non?VAI[n.vai]||VAI.nam:{...VAI[n.vai],non:0},phong:S.P.tN,L:B.huong?[B.huong[0],B.huong[1]*.8,-.62]:[-.35,.72,-.60],MS:B.MS,MB:B.MB,RIM:B.RIM,RD:[.75,.5,.45],tat:n.tat,non:n.non}),0,0);if((VAI[n.vai]||{}).mu)veMu(S,g,cam,n,B,o);if(n.do&&!n.d.hc)veCam(S,g,cam,n,B,o);});
  for(const h of S.hoi||[])hoi(g,cam,h,t,h[3]);
  g.save();g.globalCompositeOperation='screen';for(const[x,y,z,r,m,k=.5]of hs(S.quang,S.b)||[]){const l=pj(cam,[x,y,z]);if(z<cam.z+.2)continue;const R=r*l[2],G=g.createRadialGradient(l[0],l[1],2,l[0],l[1],R);G.addColorStop(0,`rgba(${m},${k})`);G.addColorStop(.2,`rgba(${m},${k*.4})`);G.addColorStop(1,`rgba(${m},0)`);g.fillStyle=G;g.fillRect(0,0,W,H);}g.restore();
  for(const h of hs(S.hat,S.b)||[])HAT[h](g,cam,t);if(S.phu)S.phu(g,cam,t,S);}
@@ -879,7 +879,7 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
     actor('boong_npc_nu','NPC nữ Boong',['npc nữ boong','bạn nữ boong'],
       {ao:pal('#9579cb','#625095'),giong:'Ngọc Linh',sc:.91,nu:1,mat:{boong:1,nu:1}},['npc','everyday']);
     actor('boong_nha_khoa_hoc','Nhà khoa học Boong',['nhà khoa học boong','nhà nghiên cứu boong'],
-      {ao:pal('#f1f5f6','#a4bbc8'),quan:pal('#3d566b','#213445'),aoK:'so_mi',taydai:1,giong:'Minh Đức'},['science','lab']);
+      {toc:5,mat:{kinh:1},ao:pal('#f1f5f6','#a4bbc8'),quan:pal('#3d566b','#213445'),aoK:'so_mi',taydai:1,giong:'Minh Đức'},['science','lab']);
     actor('boong_tre_em','Trẻ em Boong',['trẻ em boong','bé boong'],
       {ao:pal('#f6bd42','#bd802c'),sc:.70,giong:'Quỳnh Anh'},['npc','child']);
   }
@@ -967,19 +967,43 @@ const timKhuon=y=>{const m=y.match(/khuôn\s*[:：]?\s*([^|#"]+)/);const s=(m?m[
     L.hop(-.10,-.025,-.105,.10,.09,-.10,'#def5f3');L.mem(0,.035,-.11,.055,.052,.017,'#7e8790',0,.35);
   },['science','exploration']);
   prop('boong_bang_do','máy đo Boong',['máy đo boong','máy đo cầm tay boong'],'mot',L=>{
-    L.hop(-.07,-.10,-.04,.07,.2,.045,'#304762');L.hop(-.053,.055,-.046,.053,.17,-.04,'#72d3c6',6);
-    for(let i=0;i<3;i++)L.hop(-.042+i*.027,.07,-.05,-.023+i*.027,.10+i*.018,-.046,'#204a5c');
-    L.mem(0,-.025,-.045,.022,.022,.009,'#f5c04c');
+    // Grip at the hand anchor. The instrument body sits to the side.
+    L.ong([0,-.045,0],[0,.055,0],.018,.018,'#d2dce0',0,10);
+    L.hop(.012,-.015,-.025,.105,.105,.025,'#52677a');
+    L.hop(.070,-.08,-.04,.205,.22,.04,'#304762');
+    L.hop(.086,.075,-.046,.188,.185,-.040,'#72d3c6',6);
+    for(let i=0;i<3;i++)L.hop(.096+i*.027,.087,-.050,.113+i*.027,.110+i*.018,-.046,'#204a5c');
+    L.mem(.138,-.018,-.045,.020,.020,.009,'#f5c04c');
   },['science','instrument']);
   if(typeof CUCHI!=='undefined'){
     // Gestures are integrated with the existing pose engine and eased at transitions.
+    // Scene beats: explicit visual action cues for short original explainers.
+    put(CUCHI,'thả bóng boong',u=>({P:[.34,.48,.18,1,-.5,-.1],T:[-.24,.02,.12,-.9,-.4,-.1],dau:[.04,0,0]}));
+    put(CUCHI,'nhảy chậm boong',u=>{const x=Math.max(0,Math.min(1,(u-.35)/2.35)),air=Math.sin(Math.PI*x),crouch=u<.35?Math.sin(Math.PI*Math.max(0,u)/.7):u>2.7&&u<3.1?Math.sin(Math.PI*(u-2.7)/.4):0;return{y:.30*air,hong:.668-.07*crouch-.035*air,P:[.32,.38+.12*air,.20,1,-.5,-.1],T:[-.32,.38+.12*air,.20,-1,-.5,-.1],than:[.10*crouch,0,0],dau:[-.03,0,0]};});
     put(CUCHI,'chào boong',u=>({P:[.25,.57+.035*Math.sin(u*5),.31,.85,-.5,-.12],dau:[0,0,.025*Math.sin(u*2)],than:[.015,0,0]}));
     put(CUCHI,'suy nghĩ boong',u=>({P:[.10,.20,.27,.8,-.45,-.1],dau:[.035,.045*Math.sin(u*1.1),-.05],than:[.015,0,0]}));
-    put(CUCHI,'quan sát boong',u=>({P:[.07,.72,.27,.9,-.5,-.1],dau:[-.03,.18*Math.sin(u*2),0],than:[.04,0,0]}));
+    put(CUCHI,'quan sát boong',u=>({P:[.30,.49,.23,1,-.5,-.1],dau:[-.02,.14*Math.sin(u*1.3),0],than:[.025,0,0]}));
     put(CUCHI,'giật mình boong',u=>({T:[-.33,.59,.25,-1,-.4,0],P:[.33,.59,.25,1,-.4,0],than:[-.09*Math.exp(-u*1.6),0,0],dau:[-.1,0,0]}));
     put(CUCHI,'giải thích boong',u=>({T:[-.26,.30+.04*Math.sin(u*2.5),.36,-.9,-.5,-.1],P:[.28,.42+.06*Math.sin(u*2.6),.38,.9,-.5,-.1],dau:[.025*Math.sin(u*2.2),0,0]}));
   }
 })();
+
+// One visual prop is animated independently of dialogue and subtitles.
+// World coordinates are projected with the same camera as the actor.
+function veBongBoong(g,cam,n,t){
+ if(!n?.p?.ev||!n.d?.J)return;
+ const e=[...n.p.ev].reverse().find(x=>x.t<=t&&x.cu?.length);
+ if(!e||!e.cu.includes('thả bóng boong'))return;
+ const u=t-e.t;if(u<0||u>4)return;
+ const p=raNgoai(n.d,n.d.J[8]),fall=Math.max(0,Math.min(1,(u-.5)/2.2));
+ const y0=p[1]+.035,impact=Math.max(0,u-2.7),bounce=impact<.75?.12*Math.sin(Math.PI*impact/.75):0,y=Math.max(.11,y0-(y0-.11)*fall*fall)+bounce;
+ const world=[p[0],y,p[2]-.04],v=pj(cam,world),r=Math.max(10,Math.min(68,v[2]*.072*n.d.sc));
+ g.save();g.fillStyle='#e86337';g.strokeStyle='#38283b';g.lineWidth=Math.max(2,r*.09);
+ g.beginPath();g.arc(v[0],v[1],r,0,Math.PI*2);g.fill();g.stroke();
+ g.strokeStyle='#b43f30';g.lineWidth=Math.max(1,r*.06);
+ g.beginPath();g.ellipse(v[0],v[1],r*.35,r,0,0,Math.PI*2);g.stroke();
+ g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(v[0]-r*.30,v[1]-r*.34,r*.12,0,Math.PI*2);g.fill();g.restore();
+}
 
 // CẢNH GHÉP TỪ KHUÔN: mỗi cảnh chỉ là vài dòng chữ. Muốn thêm cảnh mới thì thêm một khối ở CANH_KHUON.
 // D: {ten, ngoai, buoi:[...], tuong, san, kieu, L:[dòng biển/sau/tường/bên/trần]}
