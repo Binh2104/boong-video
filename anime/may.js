@@ -359,7 +359,7 @@ function gocMay(s,cam,L,t,S,D){const M=s.may;if(!M||M.k==='thang')return cam;con
  return{x:C[0],y:C[1],z:C[2],f,hor:kep(yT,H*.3,H*.62),yaw:Math.atan2(d[0],d[2]),pitch:Math.atan2(d[1],Math.hypot(d[0],d[2]))};}
 
 // blurred blocky plant in a lower corner of the frame, near the camera, for depth (every other angled shot)
-function tienCanh(g,cam,s,S,D){if(!['xien','mo','day','vong'].includes(s.may.k)||s.i%2)return;const R=camR(cam);if(!R)return;const R0=phongKB(S);if(!R0&&!(D&&D.ngoaiTroi))return;
- const sd=-s.may.ben,zc=1.35,xc=sd*.44*(W/2)/cam.f*zc*2,P=[cam.x+R[0][0]*xc+R[2][0]*zc,0,cam.z+R[0][2]*xc+R[2][2]*zc];if(R0&&(P[0]<R0.xL+.3||P[0]>R0.xR-.3||P[2]<R0.z0+.3))return;
- const V=KN.V||(KN.V=new VeVat(KN.N)),q=cam.yaw||0,cs=Math.cos(q),sn=Math.sin(q),Rt=p=>[p[0]*cs+p[2]*sn,p[1],-p[0]*sn+p[2]*cs],v=V.luoi('tien_cay'),f=p=>{const r=Rt(p);return[P[0]+r[0],r[1],P[2]+r[2]];};
+function tienCanh(g,cam,s,S,D){if(s.may.k!=='mo')return;const R=camR(cam);if(!R)return;const R0=phongKB(S);if(!R0&&!(D&&D.ngoaiTroi))return;
+ const sd=-s.may.ben,zc=1.5,xc=sd*.56*(W/2)/cam.f*zc*2,P=[cam.x+R[0][0]*xc+R[2][0]*zc,0,cam.z+R[0][2]*xc+R[2][2]*zc];if(R0&&(P[0]<R0.xL+.3||P[0]>R0.xR-.3||P[2]<R0.z0+.3))return;
+ const V=KN.V||(KN.V=new VeVat(KN.N)),q=cam.yaw||0,cs=Math.cos(q),sn=Math.sin(q),Rt=p=>[p[0]*cs+p[2]*sn,p[1],-p[0]*sn+p[2]*cs],v=V.luoi('tien_cay'),f=p=>{const r=Rt(p);return[P[0]+r[0]*.6,r[1]*.55,P[2]+r[2]*.6];};
  const o=V.ve(cam,v,f,Rt,{nguoi:null,phong:null,B:{},vien:3});if(!o)return;g.save();g.filter='blur(10px)';g.drawImage(o,0,0);g.restore();}
