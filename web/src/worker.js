@@ -6,6 +6,7 @@ import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
 import AM_PAGE from './anime.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
+import MAU_KB from './mau_kich_ban.js';   // ready-made Thế giới khối scripts for the anime page
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
 
 const WF = 'render.yml';
@@ -307,6 +308,9 @@ export default {
     }
     if (p === '/anime' || p === '/anime/') {
       return trang(AM_PAGE);
+    }
+    if (p === '/mau-kb.js') {
+      return new Response('window.MAU_KB=' + JSON.stringify(MAU_KB) + ';', { headers: { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=300' } });
     }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
       return trang(KT_PAGE);
