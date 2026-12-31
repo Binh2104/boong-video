@@ -18,6 +18,7 @@ function matKhoi(g,e,o){
   const x=512+s*DX;
   // lông mày: [đầu trong, đầu ngoài] lệch so với gốc
   let bi=0,bo=0;if(angry){bi=30;bo=-12;}else if(sad){bi=-28;bo=10;}else if(shock){bi=bo=-34;}else if(smug&&s>0){bi=bo=-24;}else if(cold){bi=6;bo=6;}
+  if(o.nhan&&m>.15){bi-=26*o.nhan;bo-=18*o.nhan;}
   g.strokeStyle=INK;g.lineWidth=34;g.beginPath();g.moveTo(512+s*(DX+72),Y-150+bo);g.lineTo(512+s*(DX-66),Y-150+bi);g.stroke();
   if(o.kinhDen||E0==='chong'||E0==='tim')continue;
   g.fillStyle=INK;
@@ -44,13 +45,14 @@ function matKhoi(g,e,o){
  if(o.seo){g.strokeStyle='#8a3a3a';g.lineWidth=10;g.beginPath();g.moveTo(690,560);g.lineTo(790,690);g.stroke();for(const k of[0,1,2]){g.beginPath();g.moveTo(700+k*32,640-k*8);g.lineTo(745+k*32,608-k*8);g.stroke();}}
  // miệng
  const my=772;g.strokeStyle=INK;
- if(shock){g.fillStyle=MIENG;g.beginPath();g.ellipse(512,my+12,40+18*m,52+30*m,0,0,7);g.fill();g.lineWidth=12;g.stroke();}
+ if(shock){const H=o.mh,R=!H?[40+18*m,52+30*m]:m<.1?[26,20]:H==='E'?[62+28*m,20+30*m]:H==='O'?[28+12*m,32+44*m]:[44+20*m,46+48*m];g.fillStyle=MIENG;g.beginPath();g.ellipse(512,my+12,R[0],R[1],0,0,7);g.fill();g.lineWidth=12;g.stroke();}
+ else if(m>.1&&o.mh==='O'){const rx=(angry?44:36)+16*m,ry=26+52*m,p=new Path2D();p.ellipse(512,my+8,rx,ry,0,0,7);g.fillStyle=MIENG;g.fill(p);g.save();g.clip(p);g.fillStyle='#e8606a';g.beginPath();g.ellipse(512,my+8+ry*.8,rx*.8,ry*.45,0,0,7);g.fill();g.restore();g.lineWidth=13;g.stroke(p);}
  else if(m>.1&&(angry||sad||cold)){
   const W=58+30*m,h=18+62*m,p=new Path2D();p.moveTo(512-W,my+12);p.quadraticCurveTo(512,my-30,512+W,my+12);p.bezierCurveTo(512+W*.7,my+12+h,512-W*.7,my+12+h,512-W,my+12);
   g.fillStyle=MIENG;g.fill(p);g.save();g.clip(p);g.fillStyle='#fffaf2';g.fillRect(400,my-34,224,30);g.restore();g.lineWidth=13;g.stroke(p);
  }
  else if(m>.1||happy){
-  const W=happy?118:70+40*m,h=happy?92:26+74*m,p=new Path2D();
+  const E_=o.mh==='E'&&m>.1,W=happy?118:E_?96+30*m:70+40*m,h=happy?Math.max(40,92*(o.mh?Math.max(m,.35):1)):E_?16+40*m:26+74*m,p=new Path2D();
   p.moveTo(512-W,my-20);p.quadraticCurveTo(512,my-8,512+W,my-20);p.bezierCurveTo(512+W*.8,my+h,512-W*.8,my+h,512-W,my-20);
   g.fillStyle=MIENG;g.fill(p);g.save();g.clip(p);g.fillStyle='#fffaf2';g.fillRect(380,my-40,264,34);g.fillStyle='#e8606a';g.beginPath();g.ellipse(512,my+h*.9,W*.55,30,0,0,7);g.fill();g.restore();
   g.lineWidth=13;g.stroke(p);
