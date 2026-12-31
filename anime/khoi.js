@@ -79,7 +79,7 @@ function matKhoi(g,e,o){
 const KHOI_GOI=[[/^(tôi|mình|tớ)$|nhân vật chính/,'khoi_toi'],[/em gái|bé gái/,'khoi_em_gai'],[/bạn thân|^bạn( nam)?$/,'khoi_ban_than'],[/^(mẹ|má)\b/,'khoi_me'],[/kẻ xấu|trùm|phản diện|kẻ gian/,'khoi_ke_xau'],[/ông chủ|sếp|giám đốc/,'khoi_ong_chu']];
 function khoiHoa(id){
  const k='khoi_'+id;if(VAI[k])return k;const v=VAI[id]||VAI.nam,nu=!!v.nu,h=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
- const T=nu?[3,4,5]:[1,2,7,8,6],tk=T[h%T.length],khan=v.khan||(tk===6?['#e8453a','#8a2030']:['#ff6f9e','#b0386a']);
+ const T=nu?[3,4,5]:[1,2,7,6],tk=T[h%T.length],khan=v.khan||(tk===6?['#e8453a','#8a2030']:['#ff6f9e','#b0386a']);
  VAI[k]={...v,id:k,ten:(v.ten||id)+' (khối)',goi:[],tu:1,khoi:1,toc:9,tocK:tk,khan,mat:{...(v.mat||{}),khoi:1,nu:nu?1:0}};return k;}
 function khoiVai(kb){
  const da=new Set(Object.values(kb.vai).filter(id=>VAI[id]&&VAI[id].khoi));
