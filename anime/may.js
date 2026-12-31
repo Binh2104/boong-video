@@ -132,7 +132,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
    if(x.k==='chu'||x.k==='nghi'){const L=x.k==='nghi'?`“${x.s}”`:x.s;if(bang){shot(t,t+1.5,{k:'bang',b:bang,dau:L});am(t,'dau',.8);t+=1.5;return;}shot(t,t+1.8,{k:x.ten&&P[x.ten]?'can':'rong',ai:x.ten?[x.ten]:undefined,chu:L});t+=1.8;return;}
    if(x.k==='xoay'){shot(t,t+1.5,{k:'xoay',chu:x.s});am(t,'vut',1);t+=1.5;return;}
    if(x.k==='sieu'){const a=kb.ke||c.ds[0],e=2.2;if(a){if(!P[a]||!P[a].cho)xepNhom([a]);const q=P[a];if(ke)q.hien.push([t,t+e+.001,{cho:{...q.cho},huong:q.huong}]);cu(a,t,{e:'cuoi',cu:['giơ tay']},ke?1:0);}shot(t,t+e,{k:'sieu',ai:a?[a]:[],txt:x.s});am(t,'boong',1);am(t,'vut',.9);am(t+.2,'ting',.8);t+=e;return;}
-   if(x.k==='phan'){shot(t,t+1.6,{k:'phan',so:x.so,txt:x.s});am(t,'vut',1);am(t+.1,'tram',.8);t+=1.6;return;}
+   if(x.k==='phan'){if(kb.khoi)return;shot(t,t+1.6,{k:'phan',so:x.so,txt:x.s});am(t,'vut',1);am(t+.1,'tram',.8);t+=1.6;return;}
    if(x.k==='dung'){const L=tl.shots[tl.shots.length-1];if(!L||L.k==='phan')return;const a=x.ten||kb.ke;shot(t,t+1.5,{k:'dung',tf:Math.max(L.t0,t-.06),ai:a?[a]:[],txt:x.s});am(t,'scratch',1);t+=1.5;return;}
    if(x.k==='tua'){if(t-t0<.5)return;shot(t,t+1.7,{k:'tua',a:t0+.1,b:t-.05,txt:x.s});am(t,'tua',1);t+=1.7;return;}
    if(x.k==='ket'){shot(t,t+3.4,{k:'ket',s:x.s});am(t,'ting',.8);t+=3.4;return;}
