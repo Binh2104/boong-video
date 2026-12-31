@@ -186,6 +186,7 @@ vec2 mapKhoi(vec3 p){
   if(TK==5)t=min(t,bx(h-vec3(0,.265,-.07),vec3(.10,.085,.10),.04));
   if(TK==6){r=u(r,bx(h-vec3(0,.175,-.005),vec3(.24,.078,.23),.045),12.);r=u(r,bx(h-vec3(0,.113,.275),vec3(.205,.014,.11),.01),12.);}
   if(TK==7)t=min(t,bx(h-vec3(-.01,.205,.01),vec3(.236,.07,.226),.05));
+  if(TK==9){t=max(sh,min(min(.105-h.y,back),max(.168-abs(h.x),.0-h.y)));t=max(t,-bx(h-vec3(-.075,.25,.0),vec3(.007,.03,.26),.003));t=min(t,bx(h-vec3(.0875,.218,.005),vec3(.1525,.052,.222),.04));t=min(t,bx(vec3(h.x-.07,h.y-.16+.18*(h.x-.07),h.z-.212),vec3(.165,.04,.032),.025));}
   if(TK==8)t=max(max(sh-.012,h.z-.03),max(max(-.08-h.y,h.y-.05),min(.18-abs(h.x),h.z+.10)));
   r=u(r,t,5.);
  }
@@ -260,6 +261,7 @@ vec3 vanK(vec3 col,vec3 p,vec3 n,int mi,vec3 bp,float li,vec3 a,vec3 sh){
   for(int j=0;j<3;j++){float z0=.042+float(j)*.022;lace=max(lace,max(lnK(zz-z0-xx*.55,.007),lnK(zz-z0+xx*.55,.007)));}
   col=mix(col,lum<.45?vec3(.92,.90,.86):vec3(.22,.20,.28),lace*top*.9);
  }
+ if(mi==5&&TK==9){vec3 hh=HM*(p-J[2])+vec3(0,.075,0);float st=n.y>.45?fract((hh.x-.075)*24.):fract((hh.x+hh.y*.9)*22.),on=max(step(.45,n.y),step(.5,n.z)*step(.2,hh.z));col=mix(col,sh*.6,lnK(st-.5,.12)*.28*on);col=mix(col,vec3(.62,.66,.78)*MS,smoothstep(.55,.85,n.y)*lnK(hh.z-.06,.07)*li*.45);}
  if(mi==11&&bp.y<.62){
   float sk=bp.y<.213?1.:0.,bi=bp.y>.257?1.:0.;float e=sk>.5?min(.152-ax,bp.y+.16):min(.105-ax,.46-bp.y);
   float along=sk>.5?(abs(.152-ax)<abs(bp.y+.16)?bp.y:bp.x):(abs(.105-ax)<abs(.46-bp.y)?bp.y:bp.x);
