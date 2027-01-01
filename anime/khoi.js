@@ -11,7 +11,8 @@
 function matKhoi(g,e,o){
  const E0=e;e=({dau:'ngac',dau2:'ngac',chong:'ngac',tim:'cuoi',ngai:'buon',ngu:'lanh',dien:'gian',uam:'buon'})[e]||e;
  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),bl=cl(1-(o.nham||0),.06,1),INK='#1d1a24',MIENG='#5a1424',RANG='#fffaf2',LUOI='#e8606a';
- const shock=e==='ngac'||e==='het',sad=e==='buon'||e==='khoc',angry=e==='gian',happy=e==='cuoi',smug=e==='vua',cold=e==='lanh';
+ const cheer=e==='het',shock=e==='ngac',sad=e==='buon'||e==='khoc',angry=e==='gian',happy=e==='cuoi'||cheer,   /* cheering is joy (^^ eyes, big grin), never surprise */
+ smug=e==='vua',cold=e==='lanh';
  const nx=cl(o.nx||0,-1,1)*20,ny=cl(o.ny||0,-1,1)*16,Y=556,DX=182,RX=60,RY=90,m=cl(o.m||0,0,1),nh=o.nhan&&m>.15?o.nhan:0;
  const rau=o.mauRau||(o.gia?'#a8a6b4':'#3a2a2a');
  g.lineCap='round';g.lineJoin='round';
@@ -36,7 +37,7 @@ function matKhoi(g,e,o){
   g.fillStyle=o.mauRau&&!o.gia?rau:INK;g.beginPath();g.moveTo(xi,yi-24);g.quadraticCurveTo(xm,ym-20,xo,yo-10);g.quadraticCurveTo(xo+s*16,yo+2,xo-s*4,yo+9);g.quadraticCurveTo(xm,ym+22,xi,yi+24);g.quadraticCurveTo(xi-s*14,yi,xi,yi-24);g.fill();
   if(o.kinhDen||E0==='chong'||E0==='tim'||E0==='dau'||E0==='dau2')continue;
   g.fillStyle=INK;g.strokeStyle=INK;
-  if(happy&&bl>.4&&m<.5){g.lineWidth=30;g.beginPath();g.moveTo(x-56,Y+24);g.quadraticCurveTo(x,Y-78,x+56,Y+24);g.stroke();if(o.nu){g.lineWidth=12;g.beginPath();g.moveTo(x+s*50,Y-4);g.lineTo(x+s*82,Y-26);g.stroke();}}
+  if(happy&&bl>.4&&(m<.5||cheer)){g.lineWidth=30;g.beginPath();g.moveTo(x-56,Y+24);g.quadraticCurveTo(x,Y-78,x+56,Y+24);g.stroke();if(o.nu){g.lineWidth=12;g.beginPath();g.moveTo(x+s*50,Y-4);g.lineTo(x+s*82,Y-26);g.stroke();}}
   else if(bl<.28){g.lineWidth=24;g.beginPath();g.moveTo(x-50,Y+8);g.quadraticCurveTo(x,Y+28,x+50,Y+8);g.stroke();}
   else if(shock){const ry=(RY+16)*bl;g.fillStyle='#fffaf2';g.beginPath();g.ellipse(x,Y,RX+18,ry,0,0,7);g.fill();g.lineWidth=13;g.stroke();
    g.fillStyle=INK;g.beginPath();g.arc(x+nx*.6,Y+ny*.6,26,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x+nx*.6-9,Y+ny*.6-10,8,0,7);g.fill();}
@@ -82,7 +83,7 @@ function matKhoi(g,e,o){
  else if(m>.1&&angry){const W=74+40*m,H=44+92*m,y0=my-14,p=new Path2D();p.moveTo(512-W,y0+10);p.quadraticCurveTo(512,y0-22,512+W,y0+10);p.quadraticCurveTo(512+W*.98,y0+H*.7,512+W*.72,y0+H);p.lineTo(512-W*.72,y0+H);p.quadraticCurveTo(512-W*.98,y0+H*.7,512-W,y0+10);
   g.fillStyle=MIENG;g.fill(p);g.save();g.clip(p);g.fillStyle=LUOI;g.beginPath();g.ellipse(512,y0+H,W*.55,H*.32,0,0,7);g.fill();g.fillStyle=RANG;g.fillRect(400,y0-30,224,30+Math.min(24,H*.24));g.fillRect(400,y0+H-Math.min(18,H*.16),224,40);g.restore();g.lineWidth=14;g.stroke(p);} // shout
  else if(m>.1&&(sad||cold))mo(70+34*m,22,-44,22+70*m,14,0,1); // sad talk: corners down
- else if(m>.1||happy){const E_=o.mh==='E'&&m>.1,W=happy?136:E_?118+34*m:92+48*m,H=happy?Math.max(52,112*(o.mh?Math.max(m,.35):1)):E_?22+48*m:32+90*m;mo(W,-24,14,H,12,0,1);}
+ else if(m>.1||happy){const E_=o.mh==='E'&&m>.1,W=cheer?150:happy?136:E_?118+34*m:92+48*m,H=cheer?Math.max(104,130*(o.mh?Math.max(m,.6):1)):happy?Math.max(52,112*(o.mh?Math.max(m,.35):1)):E_?22+48*m:32+90*m;mo(W,-24,14,H,12,0,1);}
  else if(e==='khoc'){g.lineWidth=20;g.beginPath();g.moveTo(436,my+26);for(let i=1;i<=6;i++)g.lineTo(436+i*25.3,my+26-(i%2?24:6)-(i>1&&i<5?14:0));g.stroke();}
  else if(sad){g.lineWidth=20;g.beginPath();g.moveTo(438,my+24);g.quadraticCurveTo(512,my-46,586,my+24);g.stroke();}
  else if(angry){g.lineWidth=20;g.beginPath();g.moveTo(430,my+8);g.quadraticCurveTo(512,my-24,594,my+8);g.stroke();}
