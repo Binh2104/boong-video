@@ -9,7 +9,7 @@
 // Mặt khối: mắt to có tròng màu và hai đốm sáng, mí mắt theo cảm xúc, lông mày dày vuốt nhọn, miệng to nhiều hình.
 // Toạ độ 1024x1024 phủ trọn mặt trước của đầu. mat: rau 1 râu lún phún, 2 râu quai nón, 3 râu dê; ria 1 ria vểnh, 2 ria dày; mauRau, mauMat.
 function matKhoi(g,e,o){
- const E0=e;e=({chong:'ngac',tim:'cuoi',ngai:'buon',ngu:'lanh',dien:'gian',uam:'buon'})[e]||e;
+ const E0=e;e=({dau:'ngac',dau2:'ngac',chong:'ngac',tim:'cuoi',ngai:'buon',ngu:'lanh',dien:'gian',uam:'buon'})[e]||e;
  const cl=(v,a,b)=>Math.max(a,Math.min(b,v)),bl=cl(1-(o.nham||0),.06,1),INK='#1d1a24',MIENG='#5a1424',RANG='#fffaf2',LUOI='#e8606a';
  const shock=e==='ngac'||e==='het',sad=e==='buon'||e==='khoc',angry=e==='gian',happy=e==='cuoi',smug=e==='vua',cold=e==='lanh';
  const nx=cl(o.nx||0,-1,1)*20,ny=cl(o.ny||0,-1,1)*16,Y=556,DX=182,RX=60,RY=90,m=cl(o.m||0,0,1),nh=o.nhan&&m>.15?o.nhan:0;
@@ -34,7 +34,7 @@ function matKhoi(g,e,o){
   if(sad&&o.may)bi-=20*o.may;if(nh){bi-=32*nh;bo-=22*nh;ar+=8*nh;}
   const by=Y-RY-78+ny*.3,xi=512+s*(DX-84),xo=512+s*(DX+86),yi=by+bi,yo=by+bo,xm=(xi+xo)/2,ym=(yi+yo)/2-ar*1.6;
   g.fillStyle=o.mauRau&&!o.gia?rau:INK;g.beginPath();g.moveTo(xi,yi-24);g.quadraticCurveTo(xm,ym-20,xo,yo-10);g.quadraticCurveTo(xo+s*16,yo+2,xo-s*4,yo+9);g.quadraticCurveTo(xm,ym+22,xi,yi+24);g.quadraticCurveTo(xi-s*14,yi,xi,yi-24);g.fill();
-  if(o.kinhDen||E0==='chong'||E0==='tim')continue;
+  if(o.kinhDen||E0==='chong'||E0==='tim'||E0==='dau'||E0==='dau2')continue;
   g.fillStyle=INK;g.strokeStyle=INK;
   if(happy&&bl>.4&&m<.5){g.lineWidth=30;g.beginPath();g.moveTo(x-56,Y+24);g.quadraticCurveTo(x,Y-78,x+56,Y+24);g.stroke();if(o.nu){g.lineWidth=12;g.beginPath();g.moveTo(x+s*50,Y-4);g.lineTo(x+s*82,Y-26);g.stroke();}}
   else if(bl<.28){g.lineWidth=24;g.beginPath();g.moveTo(x-50,Y+8);g.quadraticCurveTo(x,Y+28,x+50,Y+8);g.stroke();}
@@ -59,6 +59,9 @@ function matKhoi(g,e,o){
   }
  }
  if(E0==='chong'&&!o.kinhDen){g.strokeStyle=INK;g.lineWidth=14;for(const s of[-1,1]){const x=512+s*DX;g.beginPath();for(let a=0;a<15;a+=.2){const r=6+a*5.6;g.lineTo(x+Math.cos(a*s)*r,Y+Math.sin(a*s)*r);}g.stroke();}}
+ // hit in the face: squeezed >< eyes and one swollen red cheek (dau: left of the picture, dau2: right)
+ if(E0==='dau'||E0==='dau2'){const sd=E0==='dau2'?1:-1;g.save();g.globalAlpha=.78;g.fillStyle='#ff4a5a';g.beginPath();g.ellipse(512+sd*292,690,150,118,sd*.2,0,7);g.fill();g.globalAlpha=.9;g.strokeStyle='#d8283c';g.lineWidth=10;g.stroke();g.globalAlpha=.85;g.fillStyle='#fff';g.beginPath();g.ellipse(512+sd*250,650,30,18,-.5,0,7);g.fill();g.restore();
+  if(!o.kinhDen){g.strokeStyle=INK;g.lineWidth=28;g.lineCap='round';g.lineJoin='round';for(const s of[-1,1]){const x=512+s*DX;g.beginPath();g.moveTo(x-s*52,Y-56);g.lineTo(x+s*42,Y);g.lineTo(x-s*52,Y+56);g.stroke();}}}
  if(E0==='tim'&&!o.kinhDen){for(const s of[-1,1]){const x=512+s*DX,y=Y-10,k=76;g.fillStyle='#ff3d6e';g.strokeStyle=INK;g.lineWidth=10;g.beginPath();g.moveTo(x,y+k*.95);g.bezierCurveTo(x-k*1.5,y-k*.1,x-k*.65,y-k*1.15,x,y-k*.38);g.bezierCurveTo(x+k*.65,y-k*1.15,x+k*1.5,y-k*.1,x,y+k*.95);g.fill();g.stroke();g.fillStyle='#fff';g.beginPath();g.ellipse(x-k*.45,y-k*.35,14,9,-.6,0,7);g.fill();}}
  if(E0==='ngu'){g.fillStyle=INK;g.font='900 120px sans-serif';g.textAlign='center';g.fillText('z',830,240);g.font='900 80px sans-serif';g.fillText('z',900,150);}
  if(E0==='ngai'){g.globalAlpha=.5;g.fillStyle='#ff5a6a';for(const s of[-1,1]){g.beginPath();g.ellipse(512+s*262,690,124,48,0,0,7);g.fill();}g.globalAlpha=1;}

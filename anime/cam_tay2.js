@@ -117,3 +117,33 @@ vat('ban_pha','bàn gỗ đập',[],'dat',L=>banG(L,0));vat('ban_pha_vo','bàn g
 // cây khối đặt sát máy quay làm tiền cảnh mờ
 vat('tien_cay','cây tiền cảnh',[],'dat',L=>{L.hop(-.24,0,-.24,.24,.42,.24,'#c9734a',1);L.hop(-.27,.38,-.27,.27,.46,.27,'#b5603c');L.hop(-.2,.42,-.2,.2,.45,.2,'#5a3a2a');L.hop(-.04,.45,-.04,.04,.95,.04,'#6b4a2e');
  const G=['#3f9a4a','#4fb058','#357f3e','#5cc066'];[[0,1.2,0,.26],[-.22,1.0,.05,.2],[.2,1.05,-.04,.2],[.05,1.42,.02,.18],[-.12,1.3,-.14,.16],[.15,1.28,.14,.16],[-.2,.82,-.1,.14],[.22,.85,.1,.14]].forEach(([x,y,z,r],i)=>L.hop(x-r,y-r,z-r,x+r,y+r,z+r,G[i%4],1));});
+
+// ---- Flying / falling things (Thế giới khối): our own chunky toy fish and household missiles.
+// Head of every fish points to -x. Built at real size in metres (the flight code rescales by the script's word anyway).
+const caKhoi=(L,o)=>{const l=o.l,c=o.c,b=o.b||'#f4f0e6',f=o.f||mix(c,'#1a1430',.25),w=o.w||.16,h=o.h||.24,B=(x0,y0,z0,x1,y1,z1,k)=>L.hop(x0*l,y0*l,z0*l,x1*l,y1*l,z1*l,k);
+ B(-.36,-h/2,-w/2,.20,h/2,w/2,c);B(-.35,-h/2-.004,-w/2-.004,.18,-h/2+.06,w/2+.004,b);   /* body and lighter belly */
+ B(-.50,-h*.40,-w*.44,-.35,h*.42,w*.44,o.k||c);B(-.49,-h*.40-.004,-w*.44-.004,-.36,-h*.40+.05,w*.44+.004,b);   /* head */
+ B(.19,-h*.22,-w*.28,.30,h*.22,w*.28,c);B(.29,-h*.78,-.018,.42,h*.78,.018,f);B(.32,-.05,-.02,.38,.05,.02,mix(f,'#000',.15));   /* tail stalk and fan */
+ B(-.14,h/2,-.018,.10,h/2+(o.dv||.09),.018,f);for(const s of[-1,1])B(-.30,-h*.2,s*(w/2+.004),-.18,-h*.2+.045,s*(w/2+.03),f);   /* fins */
+ B(-.47,h*.02,-w*.44-.012,-.39,h*.02+.085,w*.44+.012,'#ffffff');B(-.466,h*.03,-w*.44-.018,-.425,h*.03+.05,w*.44+.018,'#1a1420');   /* big cartoon eyes */
+ B(-.505,-h*.18,-w*.34,-.49,-h*.18+.03,w*.34,'#5a1424');
+ if(o.rau)for(const s of[-1,1]){L.ong([-.50*l,-h*.12*l,s*w*.3*l],[-.70*l,-h*.36*l,s*w*.9*l],.012*l,.006*l,'#2a2230',0,5);L.ong([-.49*l,-h*.2*l,s*w*.2*l],[-.62*l,-h*.52*l,s*w*.5*l],.010*l,.005*l,'#2a2230',0,5);}
+ if(o.cham)for(let i=0;i<7;i++){const x=-.3+i*.07,y=(i%2?.03:-.02);B(x,y,-w/2-.006,x+.035,y+.035,w/2+.006,mix(c,'#000',.35));}};
+vat('ca_com','cá cơm',[],'mot',L=>caKhoi(L,{l:.16,c:'#9fc4e8',b:'#f4f8ff',f:'#6f98c8',w:.14,h:.2}));
+vat('ca_tre','cá trê',[],'hai',L=>caKhoi(L,{l:.55,c:'#5a5266',k:'#665e74',b:'#d8cfc0',f:'#3e3848',w:.18,h:.2,dv:.05,rau:1}));
+vat('ca_loc','cá lóc',[],'hai',L=>caKhoi(L,{l:.6,c:'#5d6e48',b:'#e4dcb8',f:'#3e4a30',w:.17,h:.21,dv:.06,cham:1}));
+vat('ca_uon','cá ươn',[],'hai',L=>caKhoi(L,{l:.38,c:'#b8b89a',b:'#ecead8',f:'#8a8a6a',w:.15,h:.24}));
+vat('ca_to','cá to',[],'hai',L=>caKhoi(L,{l:.42,c:'#f0843a',b:'#fff0d8',f:'#e8602a',w:.16,h:.26}));
+vat('ca_map','cá mập',[],'hai',L=>{const l=1.6;caKhoi(L,{l,c:'#7c8aa0',k:'#7c8aa0',b:'#f2f4f8',f:'#5e6b80',w:.16,h:.22,dv:.02});
+ L.mat([[-.10*l,.11*l,0],[.10*l,.11*l,0],[.02*l,.30*l,0],[-.02*l,.30*l,0]],'#5e6b80');L.mat([[.10*l,.11*l,0],[-.10*l,.11*l,0],[-.02*l,.30*l,0],[.02*l,.30*l,0]],'#5e6b80');   /* the fin everyone knows */
+ L.hop(-.50*l,-.075*l,-.06*l,-.42*l,-.03*l,.06*l,'#5a1424');for(let i=0;i<5;i++)L.hop((-.495+i*.016)*l,-.05*l,-.062*l,(-.488+i*.016)*l,-.035*l,.062*l,'#ffffff');});
+vat('ca_voi','cá voi',[],'hai',L=>{const l=5;caKhoi(L,{l,c:'#3f6fb8',k:'#3f6fb8',b:'#e8f0fa',f:'#2f5498',w:.22,h:.3,dv:.03});
+ for(let i=0;i<6;i++)L.hop(-.46*l,(-.15+.012+i*.011)*l,-.101*l,.1*l,(-.15+.016+i*.011)*l,.101*l,'#b8c8e0');   /* throat grooves */
+ L.hop(.36*l,-.03*l,-.2*l,.44*l,.03*l,.2*l,'#2f5498');   /* flukes lie flat */
+ for(const[x,z,h]of[[-.2,0,.1],[-.23,.02,.07],[-.17,-.02,.08]])L.hop((x-.012)*l,.15*l,(z-.012)*l,(x+.012)*l,(.15+h)*l,(z+.012)*l,'#bfe6ff');});   /* little spout */
+vat('dep_bay','chiếc dép',[],'mot',L=>{L.hop(-.05,0,-.13,.05,.025,.13,'#3f8fd8');L.hop(-.052,.025,-.131,.052,.032,.131,'#ffd23a');L.ong([-.04,.03,-.05],[0,.06,-.02],.008,.008,'#e8453a',0,5);L.ong([.04,.03,-.05],[0,.06,-.02],.008,.008,'#e8453a',0,5);});
+vat('goi_bay','cái gối',[],'hai',L=>{L.hop(-.28,-.08,-.18,.28,.08,.18,'#f4f0ff');L.hop(-.29,-.02,-.185,.29,.02,.185,'#ff9ab0');});
+vat('chao_bay','cái chảo',[],'mot',L=>{L.tien(0,0,0,[[.14,0],[.17,.05],[.16,.05],[0,.02]],'#3a3e50',0,{n:22});L.hop(.16,.03,-.018,.38,.055,.018,'#6b4a2e');});
+vat('me_ca','mẹt cá',['mẹt','cái mẹt','mẹt cá','cá trên mẹt','cái nia','nia'],'hai',L=>{L.tien(0,-.02,0,[[.26,0],[.28,.05],[.265,.05],[0,.03]],'#d8a85a',4,{n:30});L.tien(0,.03,0,[[.27,0],[.27,.012]],'#a8783a',0,{n:30});
+ const f=(x,z,c)=>{const n0=L.v.length;caKhoi(L,{l:.24,c,b:'#f4f0e6',w:.15,h:.24});for(let i=n0;i<L.v.length;i+=12){const Y=L.v[i+1],Z=L.v[i+2],nY=L.v[i+4],nZ=L.v[i+5];L.v[i]+=x;L.v[i+1]=.05-Z;L.v[i+2]=z+Y;L.v[i+4]=-nZ;L.v[i+5]=nY;}};   /* fish lie on their side on the tray */
+ f(-.06,-.08,'#b8c4d0');f(.05,.06,'#c8b89a');f(-.02,.14,'#a8b8c8');});
