@@ -16,5 +16,29 @@
   "mo_ta": "Nền dày, chậm. Hợp video lưu ý, cảnh báo, chuyện thật.",
   "giay": 54.9,
   "tu_soan": true
+ },
+ "kich_tinh": {
+  "ten": "Kịch tính",
+  "mo_ta": "Nhạc kịch tính tự soạn, không bản quyền. Hợp rượt đuổi, đánh nhau, cao trào.",
+  "giay": 132.0,
+  "tu_soan": true
+ },
+ "kich_tinh_2": {
+  "ten": "Kịch tính 2",
+  "mo_ta": "Bản kịch tính dài, không bản quyền. Hợp chuyện nhiều pha hành động.",
+  "giay": 293.0,
+  "tu_soan": false
+ },
+ "kich_tinh_3": {
+  "ten": "Kịch tính 3",
+  "mo_ta": "Bản kịch tính nhịp nhanh, không bản quyền.",
+  "giay": 164.5,
+  "tu_soan": false
+ },
+ "lofi": {
+  "ten": "Lofi thư giãn",
+  "mo_ta": "Lofi nhẹ của ToonKit. Hợp chuyện đời thường, tâm sự.",
+  "giay": 90.0,
+  "tu_soan": true
  }
 }

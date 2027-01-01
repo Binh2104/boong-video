@@ -151,7 +151,29 @@ def ghep(*q):
     n = max(int(a * SR) + len(x) for a, x, v in q); y = np.zeros(n)
     for a, x, v in q: i = int(a * SR); y[i:i + len(x)] += x * v
     return y
+AM_DIR = os.path.join(GOC, 'engine', 'assets', 'am')
+# event name -> (file stem in engine/assets/am, level). Recorded ToonKit comic sounds; variants _1.._3 are cycled.
+AM_TEP = {'dam': ('hit', .6), 'boing': ('boing', .45), 'te_nga': ('thud', .6), 'go_gay': ('crunch', .5),
+          'tuot': ('wahwah', .3), 'ting_ting': ('sparkle', .3), 'bay_vut': ('rocket_whoosh', .4)}
+_AM_DEM = {}
+
+
+def am_tep(ten):
+    """A recorded sound for this event from engine/assets/am, or None when there is none."""
+    if ten not in AM_TEP or not os.path.isdir(AM_DIR): return None
+    goc, muc = AM_TEP[ten]; L = sorted(f for f in os.listdir(AM_DIR) if f.startswith(goc + '_') and f.endswith('.wav'))
+    if not L: return None
+    k = _AM_DEM.get(ten, 0); _AM_DEM[ten] = k + 1
+    r, x = wavfile.read(os.path.join(AM_DIR, L[k % len(L)])); x = x.astype(np.float32) / (32768 if x.dtype == np.int16 else 1)
+    if x.ndim > 1: x = x.mean(1)
+    if r != SR: x = np.interp(np.arange(int(len(x) * SR / r)) * r / SR, np.arange(len(x)), x)
+    return x / (np.abs(x).max() + 1e-9) * muc
+
+
 def tieng(ten):
+    x = am_tep(ten)
+    if x is not None: return x
+    if ten == 'dam': return tieng('dau')
     t = t_(.35)
     return {
         'scratch': lambda: (lambda u: (np.sin(2 * np.pi * np.cumsum(260 + 1500 * np.abs(np.sin(u * 11))) / SR) * .55 + on(len(u) / SR, 900, 5000) * .45) * np.exp(-3.2 * u) * np.minimum(1, u / .004))(t_(.5)) * .5,
