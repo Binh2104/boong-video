@@ -65,7 +65,10 @@ function tuThe(P,t){const g=dung(t,P.s),CT=P.vat?P.vat(t):null,K_=CT&&CT.tay||{}
  if(CT&&CT.doc)o.dau[0]+=.17;if(CT&&K_.T&&P.ev.some(e=>e.t<=t&&e.cu.includes('đưa tay')&&t-e.t<4)){for(const a of[o.T,o.P]){a[1]+=.10;a[2]+=.07;}}
  const d={...g,x:P.x,z:P.z,y:o.y,yaw:Math.PI+P.yaw+o.quay+.05*nhe(t*.35,P.s),sc:(VAI[P.vai]||{}).sc||1,hong:o.hong+(g.hong-.668),hz:g.hz+o.hz,than:[g.than[0]+o.than[0],o.than[1]+.03*nhe(t*.5,P.s+7),g.than[2]+o.than[2]],dau:[.02+o.dau[0]+n.gat+.02*nhe(t*.7,P.s+3),o.dau[1]+.05*nhe(t*.45,P.s+5),.03*gc+o.dau[2]+.025*nhe(t*.55,P.s+9)],ikT:o.T,ikP:o.P,botT:o.bT,botP:o.bP,xo:o.xo,hc,gh,phep};
  if(V){d.x=V.x;d.z=V.z;const w=V.w;if(w>.01){const c=di(V.phi,V.chay?.52:.40),m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*w);d.yaw=Math.PI+P.yaw+(V.yaw-P.yaw)*w;d.hong=tr(d.hong,c.hong,w);d.hx=tr(d.hx,c.hx,w);d.khung=m(d.khung,c.khung);d.botT=m(d.botT,c.botT);d.botP=m(d.botP,c.botP);d.than=[d.than[0]+(V.chay?.16:.05)*w,d.than[1]-c.khung[0]*.9*w,d.than[2]];const v=S1(6.2832*(V.phi-.05))*(V.chay?.22:.15),hy=V.chay?.24:.04;if(hc<1){d.ikT=m(d.ikT,[-.24,hy+Math.abs(v)*.2,.10-v,-.8,-.3,-.7]);d.ikP=m(d.ikP,[.24,hy+Math.abs(v)*.2,.10+v,.8,-.3,-.7]);}}}
- if(P.khoi)dienKhoi(P,t,d,hc,V);if(d.gh)d.y=0;return d;}
+ if(P.khoi){dienKhoi(P,t,d,hc,V);
+  // the toy head is big: a hand aimed at the face stays in front of it, a raised arm goes up beside it, not through it
+  for(const k of['ikT','ikP']){const q=d[k];if(q&&!q[6]&&q[1]>.62&&Math.abs(q[2]-.02)<.30&&Math.abs(q[0])<.31){const c=[...q];if(c[2]>.2)c[2]=Math.max(c[2],.32);else c[0]=(c[0]<0?-1:1)*.31;d[k]=c;}}}
+ if(d.gh)d.y=0;return d;}
 // ===== Blocky acting layer (Thế giới khối): never frozen, a gesture beat on every spoken line, listeners react,
 // feelings show in the whole body, and big actions get an anticipation crouch. Pure function of t (dien() samples it 3x).
 const TAY_RANH=new Set(['nói','gật đầu','lắc đầu','thở dài']),CU_LON=new Set(['nhảy','nhảy mừng','té ngửa','ngã','đấm','cú đá','chặt','bay','đẩy','tát','giơ tay','lăn','hắt hơi','vỗ tay']);

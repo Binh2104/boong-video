@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 args = [a for a in sys.argv[1:] if not a.startswith('--')]; ONLY = next((a[7:] for a in sys.argv[1:] if a.startswith('--only=')), '')  # --only=canh|dan_vai|bieu_cam
 out = Path(args[0] if args else root / 'out/khoi_preview'); out.mkdir(parents=True, exist_ok=True)
-ROLES = ['khoi_toi', 'khoi_em_gai', 'khoi_ban_than', 'khoi_me', 'khoi_ke_xau', 'khoi_ong_chu']
+ROLES = ['khoi_toi', 'khoi_em_gai', 'khoi_ban_than', 'khoi_me', 'khoi_ke_xau', 'khoi_ong_chu', 'khoi_ba', 'khoi_ong']
 SCRIPT = """TÊN: Thử nhân vật khối
 NHẠC: tat
 VAI: Tôi = tôi khối; Em = em gái khối; Tuấn = bạn thân khối; Mẹ = mẹ khối; Trùm = kẻ xấu khối; Sếp = ông chủ khối
