@@ -141,7 +141,10 @@ function khoiVai(kb){
  const da=new Set(Object.values(kb.vai).filter(id=>VAI[id]&&VAI[id].khoi));
  for(const[a,id]of Object.entries(kb.vai)){if(VAI[id]&&VAI[id].khoi)continue;
   const L=[a,(VAI[id]||{}).ten||''].map(x=>x.normalize('NFC').toLowerCase().trim()),m=KHOI_GOI.find(([r,k])=>!da.has(k)&&L.some(x=>r.test(x)));
-  const k=m?m[1]:khoiHoa(id,MO_VAI[a]);da.add(k);kb.vai[a]=k;}}
+  const k=m?khoiDeo(m[1],MO_VAI[a]):khoiHoa(id,MO_VAI[a]);da.add(m?m[1]:k);kb.vai[a]=k;}}
+// a sample role still wears what its description names ("ông chủ đội mũ lưỡi trai"): the named hat replaces its own, named glasses replace its glasses
+function khoiDeo(id,mo){const pt=pkTu(mo),v=VAI[id];if(!pt||!v)return id;const k=id+'_'+pt;if(VAI[k])return k;let pk=v.pk||0;if(pt&MU_KHOI)pk&=~MU_KHOI;if(pt&3)pk&=~3;pk|=pt;
+ VAI[k]={...v,id:k,goi:[],tu:1,pk,tocK:pt&MU_KHOI&&v.tocK===6?13:v.tocK,pkA:pt&512?['#eadba0','#a8925a']:pt&MU_KHOI&&!(v.pk&MU_KHOI)||!v.pkA?['#e8453a','#8a2030']:v.pkA,pkB:v.pkB||['#2a2630','#0e0c12']};return k;}
 
 // Áo in hoạ tiết cho vai khối. Tấm vải 2048x1024: mặt trước nằm trong x 293..731, y 113..920 (giữa ngực ~ y 380).
 const AO_KHOI={
