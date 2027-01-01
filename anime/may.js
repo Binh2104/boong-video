@@ -375,7 +375,9 @@ function phaKhoi(L,PH,t){for(const e of PH){const n=L.find(n=>n.p.ten===e.ai);if
 function vePha(g,cam,PH,L,S,t){const V=KN.V||(KN.V=new VeVat(KN.N)),y0=L.length?Math.min(...L.map(n=>n.d.vt[1])):0;
  const Q=[...PH].sort((a,b)=>a.t-b.t),sw=i=>Math.min(Q[i+1].t-.3,Math.max(Q[i].t+.9,Q[i+1].t-1.0));
  for(let i=0;i<Q.length;i++){const e=Q[i];if(i>0&&t<sw(i-1))continue;if(i<Q.length-1&&t>=sw(i))continue;if(e.x===undefined||t<e.t-1.0&&!(e.k==='ban'&&i===0))continue;/* a table to be broken stands there from the scene's start */if(t>e.t+2.0){const u=t-e.t;if(u<8)veManh(g,cam,e,u,y0);continue;}const q=e.q??e.s*1.0,cs=Math.cos(q),sn=Math.sin(q),R=p=>[p[0]*cs+p[2]*sn,p[1],-p[0]*sn+p[2]*cs],v=V.luoi(PHA_ID[e.k]+(t>=e.t?'_vo':'')),f=p=>{const r=R(p);return[e.x+r[0],y0+r[1],e.z+r[2]];};
-  const o=V.ve(cam,v,f,R,{nguoi:KN.N.tN,phong:S&&S.P?S.P.tN:null,B:{},vien:4});if(o)g.drawImage(o,0,0);
+  /* the piece is an overlay: where someone stands nearer and in front of it, leave it out (the set's own window shows there) */
+  const rc=P3=>{const Q=P3.map(p=>pj(cam,p)).filter(q=>q[2]>0);return Q.length<P3.length?null:[Math.min(...Q.map(q=>q[0])),Math.min(...Q.map(q=>q[1])),Math.max(...Q.map(q=>q[0])),Math.max(...Q.map(q=>q[1])),Math.min(...Q.map(q=>q[2]))];},bx=(x,y,z,w,h)=>[[x-w,y,z],[x+w,y,z],[x-w,y+h,z],[x+w,y+h,z]],A=rc(bx(e.x,y0,e.z,.6,2.2)),che=A&&L.some(n=>{if(!n.d.J)return false;const B=rc(bx(n.d.vt[0],n.d.vt[1],n.d.vt[2],.42,1.75*(n.d.sc||1)));return B&&B[4]>A[4]*1.25&&B[0]<A[2]&&B[2]>A[0]&&B[1]<A[3]&&B[3]>A[1];});
+  if(!che){const o=V.ve(cam,v,f,R,{nguoi:KN.N.tN,phong:S&&S.P?S.P.tN:null,B:{},vien:4});if(o)g.drawImage(o,0,0);}
   const u=t-e.t;if(u>=0&&u<8)veManh(g,cam,e,u,y0);}}
 function veManh(g,cam,e,u,y0){const M=MANH[e.k],rd=sr(Math.round(e.t*97+e.x*13)),hit=[e.x-e.s*.22,y0+M.y,e.z-(e.s?.15:.05)];
  if(u<1.6)for(let i=0;i<8;i++){const a=rd()*6.28,h=rd(),j=rd(),k=Math.min(1,u/1.2),p=pj(cam,[hit[0]+Math.cos(a)*(.15+.7*k),y0+.12+h*.5+(i<3?M.y-.3:0),hit[2]+Math.sin(a)*.35]);if(p[2]<=0)continue;g.globalAlpha=Math.max(0,.6*(1-u/1.6));g.fillStyle='#efe4d2';g.beginPath();g.arc(p[0],p[1],(.16+.36*k)*p[2]*(.7+j*.6),0,7);g.fill();}
