@@ -20,6 +20,8 @@ KỂ: Tôi nhắm mắt chờ. Một giây. | Tôi (sợ)
 CẢNH: Bến sông, tối | Tôi, Bé Na
 KỂ: Đêm nào bé Na cũng cầm đèn ra bến đợi. | Bé Na (buồn)
 Bé Na (buồn): Anh ơi, mai bố có về không?
+CẢNH: Sân nhà, sáng | Tôi, Bé Na
+KỂ: Sáng nay, Bé Na hắt xì một cái. | Tôi (cười)
 CẢNH: Trong nhà, tối | Bác Hai, Tôi
 Bác Hai (cười): Bác bỏ rượu từ năm ngoái rồi.
 KỂ: Cả nhà nhìn chai rượu trên tay bác. | Tôi (ngạc nhiên)
@@ -38,7 +40,7 @@ JS = """(s)=>{thuGia(s,{kieu:'khoi',khoi:true});const tl=TL_;const held=(n,t)=>{
  const e=k=>tl.bay.filter(b=>b.k===k).map(b=>({id:b.id,ai:b.ai,tu:b.tu,t:b.t,t1:b.t1}));const mat=(n,x)=>tl.canh.some(c=>c.P[n]&&c.P[n].mat.some(m=>m[1]===x));
  const tuot=tl.bay.find(b=>b.k==='tuot'),voi=tl.bay.find(b=>b.k==='de'),na=tl.canh.find(c=>c.P['Bé Na']);
  return {bay:e('bay'),mua:e('mua'),de:e('de'),tuot:tuot&&{id:tuot.id,ai:tuot.ai,before:held('Mẹ',tuot.t-.2),after:held('Mẹ',tuot.t+.3)},vb:tl.shots.filter(s=>s.vb).length,
-  den:na&&held('Bé Na',na.t1-.3),bac:(()=>{const c=tl.canh.find(c=>c.P['Bác Hai']);return c&&[held('Bác Hai',c.t0+.4),(tl.bay.find(b=>b.ci===tl.canh.indexOf(c))||{}).ai];})(),noi:(()=>{const c=tl.canh.find(c=>c.P['Bà']);return c&&[held('Bà',c.t1-.3),held('Tôi',c.t1-.3),tl.bay.filter(b=>b.ci===tl.canh.indexOf(c)).length,c.P['Tôi'].ev.some(e=>/bay|nhảy/.test((e.cu||[]).join()))];})(),chai:voi&&held('Bố',voi.t-.5),me:held('Cô bán cá',tl.canh[1].t0+.5),nham:mat('Tôi','nham'),dau:mat('Chú Ba','dau')||mat('Chú Ba','dau2'),chong:mat('Bố','chong')};}"""
+  den:na&&held('Bé Na',na.t1-.3),hat:(()=>{const c=tl.canh.filter(c=>c.P['Bé Na']).pop();return c&&['Bé Na','Tôi'].map(n=>c.P[n].ev.some(e=>(e.cu||[]).includes('hắt hơi')));})(),bac:(()=>{const c=tl.canh.find(c=>c.P['Bác Hai']);return c&&[held('Bác Hai',c.t0+.4),(tl.bay.find(b=>b.ci===tl.canh.indexOf(c))||{}).ai];})(),noi:(()=>{const c=tl.canh.find(c=>c.P['Bà']);return c&&[held('Bà',c.t1-.3),held('Tôi',c.t1-.3),tl.bay.filter(b=>b.ci===tl.canh.indexOf(c)).length,c.P['Tôi'].ev.some(e=>/bay|nhảy/.test((e.cu||[]).join()))];})(),chai:voi&&held('Bố',voi.t-.5),me:held('Cô bán cá',tl.canh[1].t0+.5),nham:mat('Tôi','nham'),dau:mat('Chú Ba','dau')||mat('Chú Ba','dau2'),chong:mat('Bố','chong')};}"""
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
@@ -64,6 +66,7 @@ ok = [
     ('"một chiếc dép bay vút qua sân": the slipper flies, Tôi stays on the ground', r['noi'] and r['noi'][3] is False),
     ('"chai rượu trên tay bác": Bác Hai holds it from the start of the scene', r['bac'] and r['bac'][0] == 'chai'),
     ('"tát bốp vào mặt bác": "bác" is Bác Hai', r['bac'] and r['bac'][1] == 'Bác Hai'),
+    ('"Bé Na hắt xì" in a line about Tôi: Bé Na sneezes, Tôi does not', r['hat'] == [True, False]),
     ('"bà bê nồi cơm, xới cho tôi": the pot goes to Bà, not Tôi', r['noi'] and r['noi'][0] == 'noi_' and r['noi'][1] != 'noi_'),
 ]
 bad = [n for n, v in ok if not v]
