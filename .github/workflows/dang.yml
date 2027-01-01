@@ -62,6 +62,8 @@ jobs:
           TIKTOK_SECRET: ${{ secrets.TIKTOK_SECRET }}
           TIKTOK_TOKEN: ${{ secrets.TIKTOK_TOKEN }}
           THU: ${{ inputs.thu }}
+          # names only: were the tokens saved under Variables instead of Secrets? (values never printed)
+          O_VARIABLES: ${{ (vars[format('YT_TOKEN_{0}', inputs.kenh)] != '' || vars.TIKTOK_SECRET != '' || vars.TIKTOK_TOKEN != '') && '1' || '' }}
         run: |
           A=""; [ "$THU" = "1" ] && A="--thu"
           python3 anime/dang.py --meta meta.json --video "$VIDEO" --out ket_qua.json --tiktok-token-moi tt_moi.json $A

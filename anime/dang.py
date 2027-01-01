@@ -414,7 +414,13 @@ def doc_secret(ten):
 
 
 def chay(meta, video, size, mang, thu, tiktok_token_moi=None, cho=2.0):
-    kq = {"id": meta.get("id"), "luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "thu": thu}
+    kq = {"id": meta.get("id"), "luc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "thu": thu,
+          # which secrets this run can see (yes/no only), so a misplaced secret is easy to spot
+          "co_secret": {f"YT_TOKEN_{meta.get('kenh', 'BOONG')}": bool(os.environ.get("YT_TOKEN", "").strip()),
+                        "TIKTOK_SECRET": bool(os.environ.get("TIKTOK_SECRET", "").strip()),
+                        "TIKTOK_TOKEN": bool(os.environ.get("TIKTOK_TOKEN", "").strip())}}
+    if os.environ.get("O_VARIABLES") == "1":
+        kq["canh_bao"] = ["Token đang nằm ở thẻ Variables (ai xem kho cũng đọc được). Chuyển sang thẻ Secrets rồi xoá bản ở Variables."]
     nen = [x for x in (meta.get("nen") or []) if x in ("youtube", "tiktok")]
     giu = {}
     if not nen:
@@ -424,13 +430,13 @@ def chay(meta, video, size, mang, thu, tiktok_token_moi=None, cho=2.0):
             if x == "youtube":
                 tok = doc_secret("YT_TOKEN") or ({"refresh_token": "thu", "client_id": "thu", "client_secret": "thu"} if thu else None)
                 if not tok:
-                    raise LoiDang(f"Chưa có secret YT_TOKEN_{meta.get('kenh', 'BOONG')} cho kênh này. Xem hướng dẫn kết nối YouTube.")
+                    raise LoiDang(f"Máy đăng không thấy secret YT_TOKEN_{meta.get('kenh', 'BOONG')}. Secret phải nằm ở kho này: Settings → Secrets and variables → Actions → thẻ Secrets → Repository secrets.")
                 kq["youtube"] = dang_youtube(mang, meta, video, size, tok)
             else:
                 sec = doc_secret("TIKTOK_SECRET") or ({"client_key": "thu", "client_secret": "thu"} if thu else None)
                 tok = doc_secret("TIKTOK_TOKEN") or ({"refresh_token": "thu", "scope": "video.upload,video.publish"} if thu else None)
                 if not sec or not tok:
-                    raise LoiDang("Chưa có secret TIKTOK_SECRET và TIKTOK_TOKEN. Xem hướng dẫn kết nối TikTok.")
+                    raise LoiDang("Máy đăng không thấy secret TIKTOK_SECRET hoặc TIKTOK_TOKEN. Secret phải nằm ở kho này: Settings → Secrets and variables → Actions → thẻ Secrets → Repository secrets.")
                 kq["tiktok"], _ = dang_tiktok(mang, meta, video, size, sec, tok, cho, giu)
         except LoiDang as e:
             kq[x] = {"ok": False, "loi": str(e)}
