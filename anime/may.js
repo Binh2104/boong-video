@@ -250,6 +250,7 @@ function veKB(t){let g=G0;const tl=TL_;if(KN&&KN.N.g.isContextLost())throw Error
  if(KB_.khoi&&typeof chinhMau==='function')chinhMau(g,{b:S.b,t,s,P});
  // khung ngang: cắt dải 1080 giữa khung ảo (cảnh có bảng, hình to thì lấy dải cao hơn), chữ vẽ thẳng lên ảnh xuất
  if(NGANG){const y=['hinh','bang','xoay','tia','sieu','phan'].includes(s.k)?280:430,o=CO.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.filter='none';o.drawImage(C,0,y,W,KH,0,0,W,KH);g=o;for(const k in DAU_)DAU_[k][1]-=y;}
+ if(!CHU_TAT&&KB_.khoi)qualKB(NGANG?CO:C,t);   // motion blur + anti-aliasing of the picture (text comes after, stays crisp)
  if(!CHU_TAT&&KB_.khoi)try{liaKB(NGANG?CO:C,t);}catch(e){}   // whip smear before any text, so captions and titles stay sharp
  if(CHU_TAT)return NGANG?CO:C;
  const LY=NGANG?{ket:540,nguon:1010,chu:770,khung:62,khungD:62,khungC:50,ph:968,phC:56,rong:1400}:{ket:820,nguon:1700,chu:1500,khung:150,khungD:76,khungC:58,ph:1560,phC:66,rong:W};
@@ -474,3 +475,37 @@ function liaKB(c,t){const tl=TL_;if(!KB_||!KB_.khoi||!tl||!tl.shots)return;const
  for(let j=0;j<6;j++){g.globalAlpha=j?.17:1;const x=x0+dir*j*sp/5;for(const d of[0,-w,w])g.drawImage(K,x+d,0);}g.restore();}
 
 
+// ===== Picture quality (Thế giới khối): light motion blur on fast frames, then FXAA over the picture, before any text =====
+// The 3D parts are ray-marched in fragment shaders, so WebGL MSAA would not smooth them: one post pass smooths every edge instead.
+// Motion blur: a tiny thumbnail of each frame is compared with the frame before (same shot only); when the picture moves fast
+// (camera whip, punch-in, shake, someone flying) a second sample half a frame earlier is rendered and blended in.
+const MB_={n:0,f:0,ms:0,aa:0};
+function srcKB(t){const tl=TL_,m=tl.mo,x=m&&m.a!=null&&t<m.t1?m.a+t:t;return(x!==t?'m':'')+tl.shots.findIndex(s=>x<s.t1);}
+function mbKB(o,t,key){const F=window.FPS_KB||30;let th=MB_.th;if(!th){th=MB_.th=document.createElement('canvas');th.width=54;th.height=Math.round(54*o.height/o.width);MB_.tg=th.getContext('2d',{willReadFrequently:true});}
+ const q=MB_.tg;q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.drawImage(o,0,0,th.width,th.height);const d=q.getImageData(0,0,th.width,th.height).data;let m=0;
+ if(MB_.pv&&MB_.key===key&&Math.abs(MB_.t+1/F-t)<1e-3){const p=MB_.pv;for(let i=0;i<d.length;i+=4)m+=Math.abs(d[i]-p[i])+Math.abs(d[i+1]-p[i+1])+Math.abs(d[i+2]-p[i+2]);m/=d.length*.75*255;}
+ MB_.pv=d;MB_.key=key;MB_.t=t;MB_.f++;return .5*kep((m-.014)/.035);}
+function qualKB(o,t){const a=performance.now(),F=window.FPS_KB||30,key=srcKB(t),w=mbKB(o,t,key),t2=t-.5/F;
+ if(w>.03&&t2>=0&&srcKB(t2)===key){let B=MB_.b;if(!B){B=MB_.b=document.createElement('canvas');}if(B.width!==o.width||B.height!==o.height){B.width=o.width;B.height=o.height;}
+  const bg=B.getContext('2d');bg.setTransform(1,0,0,1,0,0);bg.globalAlpha=1;bg.globalCompositeOperation='copy';bg.drawImage(o,0,0);bg.globalCompositeOperation='source-over';
+  const dk=DAU_;CHU_TAT=1;try{veKB(t2);}finally{CHU_TAT=0;DAU_=dk;}
+  const g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.filter='none';g.globalCompositeOperation='source-over';g.globalAlpha=1-w;g.drawImage(B,0,0);g.globalAlpha=1;MB_.n++;}
+ const b=performance.now();MB_.ms+=b-a;aaKB(o);MB_.aa+=performance.now()-b;}
+const FXAA_=`#version 300 es
+precision highp float;uniform sampler2D T;uniform vec2 R;out vec4 o;
+void main(){vec2 p=gl_FragCoord.xy/R,x=1./R;const vec3 L=vec3(.299,.587,.114);
+ vec3 cM=texture(T,p).rgb;float nw=dot(texture(T,p+vec2(-1,-1)*x).rgb,L),ne=dot(texture(T,p+vec2(1,-1)*x).rgb,L),sw=dot(texture(T,p+vec2(-1,1)*x).rgb,L),se=dot(texture(T,p+vec2(1,1)*x).rgb,L),m=dot(cM,L);
+ float lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se)));if(hi-lo<max(.0312,hi*.125)){o=vec4(cM,1.);return;}
+ vec2 d=vec2(-((nw+ne)-(sw+se)),(nw+sw)-(ne+se));float r=max((nw+ne+sw+se)*.03125,1./128.),rc=1./(min(abs(d.x),abs(d.y))+r);d=clamp(d*rc,vec2(-8.),vec2(8.))*x;
+ vec3 A=.5*(texture(T,p+d*(1./3.-.5)).rgb+texture(T,p+d*(2./3.-.5)).rgb),B=A*.5+.25*(texture(T,p-d*.5).rgb+texture(T,p+d*.5).rgb);float lb=dot(B,L);
+ o=vec4((lb<lo||lb>hi)?A:B,1.);}`;
+let AA_=null;
+function aaKB(c){if(AA_===0)return;try{if(!AA_){const k=document.createElement('canvas'),g=k.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:true,premultipliedAlpha:false});if(!g){AA_=0;return;}
+  const sh=(t,s)=>{const x=g.createShader(t);g.shaderSource(x,s);g.compileShader(x);if(!g.getShaderParameter(x,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(x));return x;},p=g.createProgram();
+  g.attachShader(p,sh(g.VERTEX_SHADER,'#version 300 es\nin vec2 a;void main(){gl_Position=vec4(a,0,1);}'));g.attachShader(p,sh(g.FRAGMENT_SHADER,FXAA_));g.bindAttribLocation(p,0,'a');g.linkProgram(p);if(!g.getProgramParameter(p,g.LINK_STATUS))throw Error(g.getProgramInfoLog(p));
+  const b=g.createBuffer();g.bindBuffer(g.ARRAY_BUFFER,b);g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+  const tx=g.createTexture();g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tx);for(const q of[g.TEXTURE_MIN_FILTER,g.TEXTURE_MAG_FILTER])g.texParameteri(g.TEXTURE_2D,q,g.LINEAR);for(const q of[g.TEXTURE_WRAP_S,g.TEXTURE_WRAP_T])g.texParameteri(g.TEXTURE_2D,q,g.CLAMP_TO_EDGE);
+  g.useProgram(p);g.uniform1i(g.getUniformLocation(p,'T'),0);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,true);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);AA_={k,g,R:g.getUniformLocation(p,'R')};}
+ const{k,g,R}=AA_;if(g.isContextLost())return;const w=c.width,h=c.height;if(k.width!==w||k.height!==h){k.width=w;k.height=h;}
+ g.viewport(0,0,w,h);g.texImage2D(g.TEXTURE_2D,0,g.RGBA,g.RGBA,g.UNSIGNED_BYTE,c);g.uniform2f(R,w,h);g.drawArrays(g.TRIANGLES,0,3);
+ const o=c.getContext('2d');o.save();o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.filter='none';o.globalCompositeOperation='copy';o.drawImage(k,0,0);o.restore();}catch(e){AA_=0;console.warn('FXAA off:',e&&e.message);}}

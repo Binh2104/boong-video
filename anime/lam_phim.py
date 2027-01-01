@@ -10,6 +10,9 @@ import numpy as np
 O = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(O, '..', 'ke_chuyen'))
 from playwright.sync_api import sync_playwright
 FF = os.environ.get('FFMPEG', 'ffmpeg'); FPS = 24; KHUC = float(os.environ.get('GIAY_KHUC', '6'))
+# blocky videos: 30 fps in 5 s chunks (about as many frames per chunk as 24 fps x 6 s), other modes stay at 24 fps
+def fps_(job): return 30 if job.get('che') == 'khoi' else FPS
+def khuc_(job): return float(os.environ.get('GIAY_KHUC', '5')) if job.get('che') == 'khoi' else KHUC
 log = lambda *a: print(*a, flush=True)
 def mo(p, khung=None):
     a = ['--ignore-gpu-blocklist', '--allow-file-access-from-files', '--force-color-profile=srgb']; mt = dict(os.environ); mesa = glob.glob('/usr/share/vulkan/icd.d/lvp_icd*.json')
@@ -47,9 +50,9 @@ def giong(job, tam):
         elif kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb,nhac:c.nhacKB||''}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
-        subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', f'{tam}/tieng.m4a'], check=True)
-        N = int(round(tl['T'] * FPS)); n = max(1, min(20, -(-N // int(KHUC * FPS)))); moc = [N * i // n for i in range(n + 1)]
-        json.dump({'job': job, 'dai': dai, 'env': env, 'moc': moc, 'T': tl['T'], 'kb': {k: kb[k] for k in ('ten', 'kieu', 'bao', 'bai')}, 't0': t0,
+        subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '192k', f'{tam}/tieng.m4a'], check=True)
+        F = fps_(job); N = int(round(tl['T'] * F)); n = max(1, min(20, -(-N // int(khuc_(job) * F)))); moc = [N * i // n for i in range(n + 1)]
+        json.dump({'job': job, 'fps': F, 'dai': dai, 'env': env, 'moc': moc, 'T': tl['T'], 'kb': {k: kb[k] for k in ('ten', 'kieu', 'bao', 'bai')}, 't0': t0,
                    'doc_chua_ro': [k['cau'] for k in kt if k['diem'] < .8][:20], 'cau_mat_tieng': [k['cau'] for k in kt if k.get('mat_tieng')][:20], 'chua_kiem_giong': any(k.get('chua_kiem') for k in kt)}, open(f'{tam}/du_lieu.json', 'w', encoding='utf-8'), ensure_ascii=False)
         json.dump(list(range(n)), open(f'{tam}/viec.json', 'w')); open(f'{tam}/bia_doc.jpg', 'wb').write(base64.b64decode(pg.evaluate("()=>biaKB().toDataURL('image/jpeg',.92)").split(',')[1])); b.close(); assert not loi, loi
     log(f"Tiếng xong sau {time.time() - t0:.0f}s, phim {tl['T']:.1f}s, chia {n} khúc"); return n
@@ -65,11 +68,15 @@ def phan(tam, k):
     nhip = canh_treo()
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
     with sync_playwright() as p:
-        b, pg, loi = mo(p, d['job'].get('khung')); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
-        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', os.environ.get('CRF', '17'), '-preset', os.environ.get('PRESET', 'medium'), ra + '.t.mp4'], stdin=subprocess.PIPE)
+        F = d.get('fps', FPS); khoi = d['job'].get('che') == 'khoi'
+        b, pg, loi = mo(p, d['job'].get('khung')); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e,f])=>{dungKB(kb,d);ENV_=e;window.FPS_KB=f}', [d['dai'], d['env'], F])
+        if khoi and a > 0: pg.evaluate("t=>{veKB(t)}", (a - 1) / F)   # the frame before this chunk, so motion blur knows the first frame's motion too
+        f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(F), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+                              '-c:v', 'libx264', '-crf', os.environ.get('CRF', '18'), '-preset', os.environ.get('PRESET', 'slow' if khoi else 'medium')] + (['-tune', 'animation'] if khoi else []) + [ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, c):
-            f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.97)", i / FPS).split(',')[1])); nhip[:] = [time.time(), 45]
-            if (i - a) % 24 == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
+            f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.97)", i / F).split(',')[1])); nhip[:] = [time.time(), 45]
+            if (i - a) % F == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
+        if khoi: log('Chất lượng hình:', pg.evaluate("()=>typeof MB_==='object'?{khung:MB_.f,khung_mo:MB_.n,mo_ms:Math.round(MB_.ms),aa_ms:Math.round(MB_.aa)}:null"), f'{time.time() - t0:.0f}s cho {c - a} khung')
         nhip[:] = [time.time(), 150]; f.stdin.close(); assert f.wait() == 0 and not loi, loi
     os.rename(ra + '.t.mp4', ra)
 def ghep(tam, out):
