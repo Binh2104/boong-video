@@ -20,13 +20,13 @@
  "kich_tinh": {
   "ten": "Kịch tính",
   "mo_ta": "Nhạc kịch tính tự soạn, không bản quyền. Hợp rượt đuổi, đánh nhau, cao trào.",
-  "giay": 132.0,
+  "giay": 132,
   "tu_soan": true
  },
  "kich_tinh_2": {
   "ten": "Kịch tính 2",
   "mo_ta": "Bản kịch tính dài, không bản quyền. Hợp chuyện nhiều pha hành động.",
-  "giay": 293.0,
+  "giay": 293,
   "tu_soan": false
  },
  "kich_tinh_3": {
@@ -38,7 +38,11 @@
  "lofi": {
   "ten": "Lofi thư giãn",
   "mo_ta": "Lofi nhẹ của ToonKit. Hợp chuyện đời thường, tâm sự.",
-  "giay": 90.0,
+  "giay": 90,
   "tu_soan": true
+ },
+ "tl_sound_bgm_loboon_168d9c4a": {
+  "ten": "sound_bgm_loboon",
+  "mo_ta": "Nhạc tải lên"
  }
 }
