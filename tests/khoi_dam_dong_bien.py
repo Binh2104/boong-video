@@ -34,7 +34,7 @@ JS = """(s)=>{thuGia(s,{kieu:'khoi',khoi:true});const tl=TL_;const C=id=>tl.canh
   bien:[B.length,new Set(B.map(p=>p.vai)).size,B.every(p=>p.di.length&&p.ev.some(x=>x.cu.includes('chạy'))),B.some(p=>p.ev.some(x=>x.cu.includes('nhảy mừng')||x.cu.includes('vỗ tay'))),tl.am.some(a=>a.ten==='vo_tay')],
   lang:[G.length,G.some(p=>p.mat.some(m=>m[1]==='ngac'))],tau:tl.tau&&tl.tau.length,shot:tl.shots.some(s=>s.tau===e&&s.k==='rong'),rider:q&&[bo.tau===e,q.nang>.15,Math.abs(q.x-qb.rx)<.01,Math.abs(q.z-qb.rz)<.01],
   xen:e&&xenTau({ci:e.ci},e.t0+1,{b:'sang'}).length,early:e&&xenTau({ci:e.ci},e.t0-1,{b:'sang'}),nobody:!tl.canh.some(c=>c!==lop&&c!==bien&&c!==lang&&dd(c).length),
-  chai:[held(lang,'Bố',lang.t0+.5),held(san,'Bác Hai',san.t0+.8)],ve:V,tre:timDo('cá trê'),amb:bien&&bien.amb};}"""
+  chai:[held(lang,'Bố',lang.t0+.5),held(san,'Bác Hai',san.t0+.8)],ve:V,tre:timDo('cá trê'),amb:bien&&bien.amb,wide:tl.shots.some(s=>s.lop&&s.k==='rong'&&!s.may&&!(s.ai||[]).length),follow:tl.shots.some(s=>s.tau===e&&s.tauG&&(s.ai||[]).includes('Bố'))};}"""
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
@@ -54,6 +54,8 @@ ok = [
     ('no crowd where none is named', r['nobody']),
     ('"ngoài khơi hiện ra một cánh buồm": one boat comes in, with its wide shot', r['tau'] == 1 and r['shot']),
     ('"Bố tôi đứng trên thuyền": Bố (not "tôi") stands on the deck', r['rider'] and all(r['rider'])),
+    ('a shot on the rider while the boat still comes in follows the boat', r['follow']),
+    ('the line naming the seated class opens on a wide shot', r['wide']),
     ('boat drawn as sail + hull only once it shows up', r['xen'] == 2 and r['early'] is None),
     ('"thuyền của bác chưa về": no second boat', r['tau'] == 1),
     ('bottle in hand: "chai rượu trên tay bố", "tay cầm chai"', r['chai'] == ['chai', 'chai']),

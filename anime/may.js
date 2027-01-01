@@ -169,7 +169,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
      const ten=NG.map(p=>p.ten);let k=NG.some(p=>(p.cu||[]).some(c=>['chạy','đi','nhảy mừng','ngã','quỳ','đẩy'].includes(c)))||tu==='chạy'?'rong':ten.length>1?['nhom','rong','nhom'][dem%3]:['trung','can','rong'][dem%3];if(ten.length===1&&['khoc','ngac'].includes(NG[0].e||te)&&k==='trung')k='can';shot(y0,het,{k,ai:ten});}
    else{const e=doanE(x.hien),ai=x.ai&&P[x.ai]?x.ai:null,H=co_(),chinh=ai||(H.find(p=>coTu(bo(x.hien),bo(p.ten)))||{}).ten||(kb.ke&&P[kb.ke]&&H.includes(P[kb.ke])?kb.ke:H[0]&&H[0].ten);if(chinh&&!x.ai){const d=doanDo(x.hien);if(d&&!P[chinh].vat.some(q=>q[0]>t-3))cu(chinh,v,{do:d});const d_=aiDeo(x.hien,Object.keys(kb.vai),kb.ke);if(d_)P[d_]?cu(d_,v,{kinh:1}):kinh[d_]=1;}if(chinh){const p=P[chinh],l=p.ev[p.ev.length-1];if(!l||l.t<t-1.4){const g=doanC(x.hien);if(g&&g!=='đi'&&g!=='chạy')cu(chinh,v,{cu:[g],e});else if(g==='chạy'&&kb.khoi&&P[chinh].cho){const tc=runT(x.hien,v,d,het);diChuyen(P[chinh],tc,Math.max(1,het-tc),true,am,het,co_().filter(q=>q!==P[chinh]&&q.cho).map(q=>q.cho.x));tl.su.push({k:'chay',ci,ten:chinh,t0:tc,t1:het});if(e)cu(chinh,v,{e});}else if(e)cu(chinh,v,{e});}}
      let k=dem===0?'rong':H.length>1?['nhom','rong','can'][dem%3]:['trung','rong','can'][dem%3];shot(y0,het,{k,ai:k==='nhom'?undefined:chinh?[chinh]:undefined});}
-   if(kb.khoi&&x.k!=='noi')dongKB(kb,x,v,P,d,ci,am);if(kb.khoi&&x.k!=='noi')diSauKB(tl,x,v,het,y0,P,(x.nguoi||[]).map(p=>p.ten).find(a=>P[a]&&P[a].cho)||(kb.ke&&P[kb.ke]&&P[kb.ke].cho?kb.ke:null),am);if(kb.khoi&&x.k!=='noi')suKB(tl,x,v,d,ci,P,cu,am,(x.nguoi||[]).map(p=>p.ten).find(a=>P[a])||(kb.ke&&P[kb.ke]?kb.ke:null));dem++;t=het;};
+   if(kb.khoi&&x.k!=='noi'&&dongKB(kb,x,v,P,d,ci,am)==='ghe'){/* a seated class sits between the camera and the board: show the line that names it wide, over the class's shoulders */const s=tl.shots.find(s=>s.t0>=y0-.01&&s.t0<het-.3&&s.ci===ci&&!s.vb&&!s.lv&&!s.va);if(s)s.lop=1;}if(kb.khoi&&x.k!=='noi')diSauKB(tl,x,v,het,y0,P,(x.nguoi||[]).map(p=>p.ten).find(a=>P[a]&&P[a].cho)||(kb.ke&&P[kb.ke]&&P[kb.ke].cho?kb.ke:null),am);if(kb.khoi&&x.k!=='noi')suKB(tl,x,v,d,ci,P,cu,am,(x.nguoi||[]).map(p=>p.ten).find(a=>P[a])||(kb.ke&&P[kb.ke]?kb.ke:null));dem++;t=het;};
   c.muc.forEach((x,i)=>{const n0=tl.shots.length;motMuc(x,i);if(x.may&&tl.shots.length>n0)tl.shots[n0].mayTu=x.may;if(x.zoom&&tl.shots.length>n0){const s=tl.shots[n0];s.zoom=1;if(s.k==='trung')s.k='can';am(s.t0,'dau',1.1);am(s.t0,'vut',.8);}});
   if(t<t0+1.2){shot(t,t0+1.2,{k:'rong'});t=t0+1.2;}t+=ci===kb.canh.length-1?.5:kb.khoi||(kb.canh[ci+1]||{}).noi?.02:.12;tl.shots[tl.shots.length-1].t1=t;tl.shots.find(s=>s.ci===ci).t0=t0;
   for(const p of Object.values(P)){p.ev.sort((a,b)=>a.t-b.t);p.vat.sort((a,b)=>a[0]-b[0]);if(ke){const h=p.hien[p.hien.length-1],L=tl.shots[tl.shots.length-1];if(h&&h[1]>=L.t0+.05)h[1]=1e9;const h0=p.hien[0];if(h0&&h0[0]<t0+.2)h0[0]=t0;}p.ev.sort((a,b)=>a.t-b.t);p.mat.sort((a,b)=>a[0]-b[0]);if(!p.ev.length)p.ev.push({t:t0-1,cu:[]});}
@@ -206,7 +206,7 @@ function phanUngDong(lo){
 function dongKB(kb,x,v,P,d=2,ci=0,am=null){const lo=String(x.hien||'').normalize('NFC').toLowerCase(),C=Object.values(P).filter(p=>p.cho&&!p.phu);if(!C.length)return;
  const Dg=Object.values(P).filter(p=>p.phu),ng=(kb.canh&&kb.canh[ci])?KHO[kb.canh[ci].id]:null,G=(ng&&ng.ghe)||null,tap=lo.match(DONG_TAP);
  // a crowd already here reacts when the line names it again
- if(Dg.length){if(!tap)return;const[g,e]=phanUngDong(lo);Dg.forEach((p,i)=>{const a=v+.1+((p.s*7)%5)*.07,c=g[i%g.length],o=p.ngoi?['ngồi',...c]:c;p.ev.push({t:a,cu:o,cat:p.ngoi?1:0});p.ev.push({t:v+d+.2,cu:p.ngoi?['ngồi']:[],cat:p.ngoi?1:0});p.mat.push([a,e],[v+d+.3,'n']);});if(am&&/reo|hò|hoan hô|vỗ tay|ra đón|cười/.test(lo))am(v+.15,'vo_tay',.55);return;}
+ if(Dg.length){if(!tap)return;const[g,e]=phanUngDong(lo);Dg.forEach((p,i)=>{const a=v+.1+((p.s*7)%5)*.07,c=g[i%g.length],o=p.ngoi?['ngồi',...c]:c;p.ev.push({t:a,cu:o,cat:p.ngoi?1:0});p.ev.push({t:v+d+.2,cu:p.ngoi?['ngồi']:[],cat:p.ngoi?1:0});p.mat.push([a,e],[v+d+.3,'n']);});if(am&&/reo|hò|hoan hô|vỗ tay|ra đón|cười/.test(lo))am(v+.15,'vo_tay',.55);return Dg.some(p=>p.ngoi)?'ghe':1;}
  let n=0,src=null,tre=false;
  if(!tap){const m=lo.match(/(\d+|một|hai|ba|bốn|năm|sáu|bảy|tám|chín|mười)(?:\s+(mươi|chục|trăm))?\s+(tên|người|đứa|học trò|học viên|cậu|cô|chú|anh|chị|ông|bà)\s*([^\s,.!?]*)/);if(!m)return;
   n=/\d/.test(m[1])?+m[1]:SO_DONG[m[1]];if(m[2]==='mươi'||m[2]==='chục')n*=10;else if(m[2]==='trăm')n*=100;if(!(n>=3))return;
@@ -222,7 +222,7 @@ function dongKB(kb,x,v,P,d=2,ci=0,am=null){const lo=String(x.hien||'').normalize
   if(!tap){p.mat=[[v,'cuoi']];for(let q=0;q<5;q++){const a=v+.35+q*.62+.03*j;p.ev.push({t:a,cu:['đấm']},{t:a+.3,cu:[]});}continue;}
   let a0=v+.1+((s_*7)%5)*.07;if(ra){const sd=xx<xc?-1:1,dd=1.1+.15*(i%3);p.di.push({t:v,d:dd,x0:xx+sd*(3.2+.4*r),x1:xx});p.ev.push({t:v,cu:['chạy']});a0=v+dd+.05;}
   const c=g[i%g.length],o=se?['ngồi',...c]:c;p.ev.push({t:a0,cu:o,cat:se?1:0},{t:v+d+.2,cu:se?['ngồi']:[],cat:se?1:0});p.mat.push([a0,e],[v+d+.3,e==='het'?'cuoi':'n']);}
- if(am&&tap&&/reo|hò|hoan hô|vỗ tay|ra đón|cười/.test(lo))am(v+.15,'vo_tay',.55);}
+ if(am&&tap&&/reo|hò|hoan hô|vỗ tay|ra đón|cười/.test(lo))am(v+.15,'vo_tay',.55);return tap?(G?'ghe':1):0;}
 // a run starts when the line says it (at the word "chạy"), keeping at least ~1 s of running before the line ends
 function runT(s,v,d,het){const lo=String(s||'').normalize('NFC').toLowerCase(),i=lo.search(/(bỏ |tháo )?chạy/);if(i<0)return v;return Math.max(v,Math.min(het-1.1,v+d*i/Math.max(1,lo.length)-.2));}
 const BUOC_OK=new Set(['nói','gật đầu','lắc đầu','thở dài','suy nghĩ','chỉ tay','vẫy tay','ôm đầu','che miệng','đút túi','chống nạnh']);
@@ -417,6 +417,8 @@ function xenTau(s,t,S){const e=(TL_.tau||[]).find(q=>q.ci===s.ci);if(!e||t<e.t0-
 // crowd extras that would stand right in front of the lens or between it and the person the shot is on are left out of that frame
 function phuKhuat(L,s,cam){if(!L.some(n=>n.p.phu))return L;const X=s.k==='rong'?null:L.find(n=>!n.p.phu&&(s.ai||[]).includes(n.p.ten)&&n.d.J);
  return L.filter(n=>{if(!n.p.phu)return true;const v=n.d.vt,dz=v[2]-cam.z;if(dz<1.3)return false;if(!X)return true;const T=X.d.vt,Dz=T[2]-cam.z;if(Dz<=.5||dz>Dz-.3)return true;const xl=cam.x+(T[0]-cam.x)*dz/Dz;return Math.abs(v[0]-xl)>.6;});}
+// the first cut of a line naming a seated class is a wide shot with no framing tricks, so the class's reaction is seen
+function shotLopKB(tl){let q=null;for(const s of tl.shots){if(s.lop&&!(q&&q.lop&&q.ci===s.ci)&&!s.tau&&!s.vb&&!s.lv&&!s.va){s.k='rong';s.ai=[];delete s.may;s.goc=null;}q=s;}}
 // the arrival gets its own wide shot over the line that tells it (at least 1.6 s, never over an impact or a prop shot)
 function shotTauKB(tl){const K=new Set(['rong','trung','can','nhom']);for(const e of tl.tau||[]){const c0=tl.canh[e.ci],R=c0?Object.values(c0.P).filter(p=>p.tau===e).map(p=>p.ten):[];
   /* a shot on someone standing on the boat films them from the water: no over-the-shoulder from the shore, no tilted or pushed framings */
@@ -599,7 +601,7 @@ function sauDaoDienKB(tl){for(const s of tl.shots)if(s.k==='dung'&&s.ai&&s.ai[0]
  const K=new Set(['rong','trung','can','nhom']);for(const e of tl.pha||[]){const c=tl.canh[e.ci];if(!c)continue;let a=e.t-.1,b=Math.min(e.t+.55,c.t1);const S=tl.shots,O=S.filter(s=>s.ci===e.ci&&s.t1>a+.001&&s.t0<b-.001);if(!O.length||O.some(s=>!K.has(s.k)))continue;
   const f=O[0],l=O[O.length-1];if(a-f.t0<.25)a=f.t0;if(l.t1-b<.25)b=l.t1;const v={...f,t0:a,t1:b,k:'can',ai:[e.ai],va:e,zoom:0,lia:0,goc:null,phan:0,may:{k:'thang',ben:1}};delete v.mayTu;
   const N=[];if(a>f.t0+.001)N.push({...f,t1:a});N.push(v);if(b<l.t1-.001)N.push({...l,t0:b,lia:0,zoom:0});S.splice(S.indexOf(f),O.length,...N);}
- shotBayKB(tl);shotTauKB(tl);
+ shotBayKB(tl);shotTauKB(tl);shotLopKB(tl);
  for(const s of tl.shots)if(s.k==='ket')s.may={k:'vong',ben:1};/* a clear orbit (a push-in can be capped by the room and stay still) */}
 function vaCam(e,L,S){const y0=L.length?Math.min(...L.map(n=>n.d.vt[1])):0,P=[e.x-(e.s||0)*.2,y0+(e.k==='ban'?.8:e.k==='cua'?.95:1.15),e.z-(e.s?.1:.05)],R0=S&&phongKB(S),sd=e.s||1;
  const C=e.k==='ban'?[P[0]+.55,y0+.5,P[2]-1.4]:[P[0]-sd*.7,y0+.5,P[2]-1.45];if(R0){C[2]=Math.max(C[2],R0.z0+.45);C[0]=kep(C[0],R0.xL+.4,R0.xR-.4);}
