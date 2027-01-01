@@ -65,7 +65,34 @@ function tuThe(P,t){const g=dung(t,P.s),CT=P.vat?P.vat(t):null,K_=CT&&CT.tay||{}
  if(CT&&CT.doc)o.dau[0]+=.17;if(CT&&K_.T&&P.ev.some(e=>e.t<=t&&e.cu.includes('đưa tay')&&t-e.t<4)){for(const a of[o.T,o.P]){a[1]+=.10;a[2]+=.07;}}
  const d={...g,x:P.x,z:P.z,y:o.y,yaw:Math.PI+P.yaw+o.quay+.05*nhe(t*.35,P.s),sc:(VAI[P.vai]||{}).sc||1,hong:o.hong+(g.hong-.668),hz:g.hz+o.hz,than:[g.than[0]+o.than[0],o.than[1]+.03*nhe(t*.5,P.s+7),g.than[2]+o.than[2]],dau:[.02+o.dau[0]+n.gat+.02*nhe(t*.7,P.s+3),o.dau[1]+.05*nhe(t*.45,P.s+5),.03*gc+o.dau[2]+.025*nhe(t*.55,P.s+9)],ikT:o.T,ikP:o.P,botT:o.bT,botP:o.bP,xo:o.xo,hc,gh,phep};
  if(V){d.x=V.x;d.z=V.z;const w=V.w;if(w>.01){const c=di(V.phi,V.chay?.52:.40),m=(a,b)=>a.map((v,i)=>v+(b[i]-v)*w);d.yaw=Math.PI+P.yaw+(V.yaw-P.yaw)*w;d.hong=tr(d.hong,c.hong,w);d.hx=tr(d.hx,c.hx,w);d.khung=m(d.khung,c.khung);d.botT=m(d.botT,c.botT);d.botP=m(d.botP,c.botP);d.than=[d.than[0]+(V.chay?.16:.05)*w,d.than[1]-c.khung[0]*.9*w,d.than[2]];const v=S1(6.2832*(V.phi-.05))*(V.chay?.22:.15),hy=V.chay?.24:.04;if(hc<1){d.ikT=m(d.ikT,[-.24,hy+Math.abs(v)*.2,.10-v,-.8,-.3,-.7]);d.ikP=m(d.ikP,[.24,hy+Math.abs(v)*.2,.10+v,.8,-.3,-.7]);}}}
- if(d.gh)d.y=0;return d;}
+ if(P.khoi)dienKhoi(P,t,d,hc,V);if(d.gh)d.y=0;return d;}
+// ===== Blocky acting layer (Thế giới khối): never frozen, a gesture beat on every spoken line, listeners react,
+// feelings show in the whole body, and big actions get an anticipation crouch. Pure function of t (dien() samples it 3x).
+const TAY_RANH=new Set(['nói','gật đầu','lắc đầu','thở dài']),CU_LON=new Set(['nhảy','nhảy mừng','té ngửa','ngã','đấm','cú đá','chặt','bay','đẩy','tát','giơ tay','lăn','hắt hơi','vỗ tay']);
+const xung=(x,a=.1,b=4)=>x<0?0:x<a?Math.sin(1.5708*x/a):Math.exp(-(x-a)*b); // fast rise, smooth decay
+function dienKhoi(P,t,d,hc,V){const s=P.s||0,R1=i=>{const z=Math.sin(i*127.1+s*311.7)*43758.5453;return z-Math.floor(z);},tay=(a,dy,dz,dx)=>{a[0]+=dx;a[1]+=dy;a[2]+=dz;};
+ let cur=null;for(const e of P.ev){if(e.t>t)break;cur=e.cu;}
+ const ranh=!hc&&!d.gh&&!(P.vat&&P.vat(t))&&(!cur||!cur.length||cur.every(k=>TAY_RANH.has(k)))&&!(V&&V.w>.05);
+ // idle: weight shift, sway and glances
+ d.xo=[...(d.xo||[0,0,0,0,0])];d.xo[1]+=.028*nhe(t*.85,s+21);d.than[1]+=.07*nhe(t*.6,s+23);d.dau[1]+=.07*nhe(t*.42,s+25);d.hong-=.008*(.5+.5*Math.sin(t*1.9+s));
+ // talking: a stroke every ~0.6 s (arm up and out, knee dip, lean, head nod); "!" bigger, "?" tilts the head
+ const n=(P.noiL||[]).find(([a,b])=>t>=a-.12&&t<=b+.2);
+ if(n){const a=n[0],b=n[1],txt=String(n[2]||''),w=mem((t-a+.12)/.22)*(1-mem((t-b)/.25))*(n[3]||1),to=/!/.test(txt)?1.4:1,st=.52+.16*R1(a*7),j=Math.floor((t-a-.08)/st);let p=0,lr=0;
+  for(const k of[j,j-1]){if(k<0)continue;const q=xung(t-(a+.08+k*st),.12,4.5)*(.65+.35*R1(k+a));if(q>p){p=q;const r=R1(k*3+a);lr=r<.4?-1:r<.8?1:0;}}
+  p*=w*to;d.than[0]+=.07*p+.03*w;d.hong-=.03*p+.01*w*(.5+.5*Math.sin(t*12.6+s));d.dau[0]+=.11*p-.02*w;d.dau[1]+=.05*w*Math.sin(t*3.1+s);if(/\?/.test(txt))d.dau[2]+=.09*w;
+  if(ranh){const e=w*.05;if(lr>=0)tay(d.ikP,.2*p+e,.1*p+e*.6,.06*p);if(lr<=0)tay(d.ikT,.2*p+e,.1*p+e*.6,-.06*p);}if(to>1)d.xo[0]+=.06*w;}
+ // listening: lean in, nod now and then, flinch at a shouted line
+ else{const h=(P.nghe||[]).find(([a,b])=>t>=a&&t<=b+.3);if(h){const a=h[0],b=h[1],w=mem((t-a)/.3)*(1-mem((t-b)/.3)),T=1.3+.5*R1(a+s),x=(t-a-.35)%T,nod=x>0&&x<.5?Math.pow(Math.sin(Math.PI*x/.25),2):0;
+   d.than[0]+=.05*w;d.dau[0]+=.1*nod*w;d.dau[2]+=.05*w*Math.sin(s*2.3);if(h[2]){const f=xung(t-a,.06,5);d.xo[0]-=.1*f;d.y+=.025*f;if(ranh){tay(d.ikP,.12*f,0,.03*f);tay(d.ikT,.12*f,0,-.03*f);}}}}
+ // own feeling flips: jump back in shock, bounce with laughter, stomp in anger; slump when sad, lean back when smug
+ let e='n',tf=-9;for(const[a,x]of P.mat||[]){if(a>t)break;if(x!==e){e=x;tf=a;}}const u=t-tf;
+ if(u>=0&&u<1.6){if(e==='ngac'||e==='chong'){const f=xung(u,.07,4);d.xo[0]-=.17*f;d.y+=.05*xung(u,.08,7);if(ranh){tay(d.ikP,.18*f,.04*f,.04*f);tay(d.ikT,.18*f,.04*f,-.04*f);}}
+  else if(e==='cuoi'||e==='het'){const k=Math.abs(Math.sin(u*16))*Math.exp(-u*1.4);d.than[0]+=.07*k;d.hong-=.02*k;d.dau[0]-=.05*k;}
+  else if(e==='gian'||e==='dien'){const f=xung(u,.1,3);d.than[0]+=.12*f;d.hong-=.045*f;}}
+ if(e==='buon'||e==='khoc'||e==='uam'){const k=kep(u/.5);d.than[0]+=.08*k;d.dau[0]+=.1*k;}else if(e==='vua')d.xo[0]-=.05*kep(u/.4);
+ // anticipation: crouch and wind up just before a big action
+ for(const ev of P.ev){const x=ev.t-t;if(x<=0)continue;if(x<.24&&ev.cu&&ev.cu.some(k=>CU_LON.has(k))){const a=Math.sin(1.5708*(1-x/.24));d.hong-=.07*a;d.than[0]+=.1*a;}break;}
+ return d;}
 
 // Xoay cả người sau khi giải tư thế: xo=[ngả trước(+)/sau(-), nghiêng, độ cao tâm xoay, nhấc lên, dời tới]
 {const dang0=dang;dang=p=>{const d=dang0(p),x=p.xo;if(!x||(Math.abs(x[0])<1e-3&&Math.abs(x[1])<1e-3&&!x[3]&&!x[4]))return d;

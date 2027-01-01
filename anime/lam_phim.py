@@ -42,7 +42,8 @@ def giong(job, tam):
         b, pg, loi = mo(p, job.get('khung')); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
         G, kt = D.doc_giong(kb['loi'], tam)
-        if kb.get('khoi'): G = [nhanh(cat_lang(x, D.SR), TOC_KHOI, D.SR) for x in G]   # blocky: fast short-form narration, no dead air
+        if kb.get('khoi'):   # blocky: fast short-form narration, no dead air; dialogue lines a little snappier and louder
+            G = [np.clip(nhanh(cat_lang(x, D.SR), TOC_KHOI * (1.05 if l.get('bieu') else 1), D.SR) * (1.12 if l.get('bieu') else 1), -1, 1) for x, l in zip(G, kb['loi'])]
         elif kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb,nhac:c.nhacKB||''}))}}", dai)
         w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)

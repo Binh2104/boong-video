@@ -67,14 +67,17 @@ def doc_giong(loi, work):
             x = BG[ten]; tts.add_voice(ten, os.path.join(BOONG_DIR, x['file']), description=x.get('description', ''), gender=x.get('gender', ''))
             thong[ten] = {k: x[k] for k in ('temperature', 'top_k', 'top_p', 'silence_p') if x.get(k) is not None}; log('  nạp giọng', ten)
         except Exception as e: log('  không nạp được giọng', ten, e)
-    noi = lambda chu, g: tts.infer(chu, voice=g, **thong.get(g, {}))
+    def noi(chu, g, bieu=0):
+        o = dict(thong.get(g, {}))
+        if bieu and o.get('temperature'): o['temperature'] = min(1.12, o['temperature'] + .07)   # dialogue read by the narrator: a touch livelier, same voice
+        return tts.infer(chu, voice=g, **o)
     LUOT = int(os.environ.get('SO_LUOT', '3')); tep = []; giong_cua = []; cam = []
     for i, l in enumerate(loi):
         chu = sach(l['loi'], rx, mp); gb = (l['giong'] or '').strip() if (l['giong'] or '').strip() in thong else giong_bac(l['giong']); g = gb if gb in thong or gb in ds else next((d for d in ds if gb.lower() in d.lower()), next((d for d in ds if 'Thiện Minh' in d), ds[0])); f = []
         for k in range(LUOT):
             p = os.path.join(work, f'g{i:03d}_{k}.wav')
             try:
-                tts.save(noi(chu, g), p)
+                tts.save(noi(chu, g, l.get('bieu')), p)
                 if co_tieng(p): f.append(p)
                 else: log('  câu không ra tiếng, đọc lại', i, k)
             except Exception as e: log('  lỗi giọng', i, k, e)
