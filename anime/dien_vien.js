@@ -73,8 +73,17 @@ const xung=(x,a=.1,b=4)=>x<0?0:x<a?Math.sin(1.5708*x/a):Math.exp(-(x-a)*b); // f
 function dienKhoi(P,t,d,hc,V){const s=P.s||0,R1=i=>{const z=Math.sin(i*127.1+s*311.7)*43758.5453;return z-Math.floor(z);},tay=(a,dy,dz,dx)=>{a[0]+=dx;a[1]+=dy;a[2]+=dz;};
  let cur=null;for(const e of P.ev){if(e.t>t)break;cur=e.cu;}
  const ranh=!hc&&!d.gh&&!(P.vat&&P.vat(t))&&(!cur||!cur.length||cur.every(k=>TAY_RANH.has(k)))&&!(V&&V.w>.05);
- // idle: weight shift, sway and glances
- d.xo=[...(d.xo||[0,0,0,0,0])];d.xo[1]+=.028*nhe(t*.85,s+21);d.than[1]+=.07*nhe(t*.6,s+23);d.dau[1]+=.07*nhe(t*.42,s+25);d.hong-=.008*(.5+.5*Math.sin(t*1.9+s));
+ // idle: weight shift, sway and glances, each person on their own seed so nobody moves in sync
+ const sd=P.sd||s,R2=i=>{const z=Math.sin(i*91.3+sd*57.9)*43758.5453;return z-Math.floor(z);};
+ d.xo=[...(d.xo||[0,0,0,0,0])];d.xo[1]+=.045*nhe(t*(.8+.3*R2(1)),sd+21);d.than[1]+=.11*nhe(t*(.55+.2*R2(2)),sd+23);d.dau[1]+=.12*nhe(t*(.4+.2*R2(3)),sd+25);d.dau[0]+=.04*nhe(t*(.7+.3*R2(4)),sd+27);d.hong-=.012*(.5+.5*Math.sin(t*(1.7+.6*R2(5))+sd));if(d.hx!==undefined)d.hx+=.03*nhe(t*.7,sd+29);
+ // own little actions on a personal schedule (slot length and offset differ per person): look around, shift weight,
+ // scratch head, hands on hips, cross arms, bounce, stretch, nod
+ const talk=(P.noiL||[]).some(([a,b])=>t>=a-.3&&t<=b+.3);
+ if(!talk){const Ls=1.3+1.1*R2(6),x=t+R2(7)*Ls,k=Math.floor(x/Ls),u=x-k*Ls,e=Math.pow(Math.sin(Math.PI*u/Ls),1.6),r=R2(k+.37),sg=R2(k+.71)<.5?-1:1,A=ranh?8:5,a=Math.floor(r*A);
+  if(a===0){d.dau[1]+=.38*sg*e;d.than[1]+=.12*sg*e;}else if(a===1){d.xo[1]+=.07*sg*e;d.hong-=.025*e;}else if(a===2){d.dau[0]+=.13*Math.pow(Math.sin(u*7.5),2)*e;}else if(a===3){d.than[0]-=.08*e;d.dau[0]-=.1*e;}else if(a===4){d.hong-=.03*Math.abs(Math.sin(u*8))*e;d.dau[2]+=.06*sg*e;}
+  else{const Tg=a===5?[[.2,.8,.15,1,.1,.1],null]:a===6?[[.215,.05,.05,1,0,-.35],[-.215,.05,.05,-1,0,-.35]]:[[-.09,.25,.285,.9,-.5,.25],[.09,.30,.255,-.9,-.5,.25]],mx=(q,T)=>{if(T)for(let j=0;j<6;j++)q[j]+=(T[j]-q[j])*e;};mx(d.ikP,Tg[0]);mx(d.ikT,Tg[1]);if(a===5)d.dau[0]+=.08*e;}}
+ // bystanders flinch at a comic event in the scene, each with their own small delay
+ for(const gt of P.giat||[]){const x=t-gt-.04-.16*R2(gt);if(x<0||x>.9)continue;if(P.ev.some(ev=>Math.abs(ev.t-gt)<.6&&ev.cu&&ev.cu.some(k=>CU_LON.has(k))))break;const f=xung(x,.06,4.5);d.xo[0]-=.11*f;d.y+=.035*xung(x,.07,7);d.dau[0]-=.08*f;if(ranh){tay(d.ikP,.16*f,.05*f,.05*f);tay(d.ikT,.16*f,.05*f,-.05*f);}break;}
  // talking: a stroke every ~0.6 s (arm up and out, knee dip, lean, head nod); "!" bigger, "?" tilts the head
  const n=(P.noiL||[]).find(([a,b])=>t>=a-.12&&t<=b+.2);
  if(n){const a=n[0],b=n[1],txt=String(n[2]||''),w=mem((t-a+.12)/.22)*(1-mem((t-b)/.25))*(n[3]||1),to=/!/.test(txt)?1.4:1,st=.52+.16*R1(a*7),j=Math.floor((t-a-.08)/st);let p=0,lr=0;
