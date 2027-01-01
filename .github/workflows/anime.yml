@@ -11,6 +11,7 @@ on:
         required: true
 permissions:
   contents: write
+  actions: write     # tự đăng: gọi dang.yml khi phim xong
 concurrency:
   group: am-${{ inputs.job_id }}
 # đường truyền đứng im 20 giây thì git tự bỏ, checkout thử lại ngay (từng treo 9 phút)
@@ -162,3 +163,16 @@ jobs:
           if grep -q '"ok": true' out/info.json; then ASSETS="$ASSETS $(ls out/*.mp4 out/bia_*.jpg)"; fi
           gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
           gh release create "$TAG" $ASSETS --title "$TAG" --notes-file out/info.json --prerelease
+      - name: Tu dang
+        # job.dang is set when "Tự đăng khi dựng xong" was on; posting runs in dang.yml (private / draft unless chosen otherwise)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB: ${{ inputs.job }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          grep -q '"ok": true' out/info.json || exit 0
+          D=$(printf '%s' "$JOB" | python3 -c "import json,sys;d=json.load(sys.stdin).get('dang');print(json.dumps(d,ensure_ascii=False) if d else '')")
+          [ -n "$D" ] || exit 0
+          K=$(printf '%s' "$D" | python3 -c "import json,sys;print(json.load(sys.stdin).get('kenh') or 'BOONG')")
+          gh workflow run dang.yml --repo "$GITHUB_REPOSITORY" -f job_id="$JOB_ID" -f kenh="$K" -f dang="$D" -f thu=0 || echo "Không gọi được máy đăng"

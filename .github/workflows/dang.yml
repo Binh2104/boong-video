@@ -1,0 +1,108 @@
+name: Dang video
+# Đăng một phim anime đã dựng (release am-<id>) lên YouTube và TikTok. Trang /anime gọi, hoặc anime.yml gọi khi bật tự đăng.
+# Kết quả ghi vào dang.json trong release đó. Token nằm trong GitHub Secrets, không bao giờ trong kho.
+run-name: "dang ${{ inputs.job_id }}"
+on:
+  workflow_dispatch:
+    inputs:
+      job_id:
+        description: "Mã phim (release am-<id>)"
+        required: true
+      kenh:
+        description: "Kênh YouTube: phần sau YT_TOKEN_ trong tên secret, ví dụ BOONG"
+        required: false
+        default: "BOONG"
+      dang:
+        description: "JSON: nen, youtube{title,description,tags,privacy,publishAt}, tiktok{caption,che_do,privacy}"
+        required: false
+        default: "{}"
+      thu:
+        description: "1 = chạy thử, dựng yêu cầu nhưng không gửi"
+        required: false
+        default: "0"
+permissions:
+  contents: write
+concurrency:
+  group: dang-${{ inputs.job_id }}
+env:
+  GIT_HTTP_LOW_SPEED_LIMIT: 1000
+  GIT_HTTP_LOW_SPEED_TIME: 20
+
+jobs:
+  dang:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: anime
+      - name: Lay phim
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          mkdir -p v
+          gh release download "am-$JOB_ID" -D v -p info.json
+          gh release download "am-$JOB_ID" -D v -p '*.mp4'
+          gh release download "am-$JOB_ID" -D v -p dang.json || echo '{"lan": []}' > v/dang.json
+          VIDEO=$(ls v/*.mp4 | grep -v '_ngang_16x9\.mp4$' | head -1)
+          echo "VIDEO=$VIDEO" >> "$GITHUB_ENV"
+      - name: Soan bai dang
+        env:
+          DANG: ${{ inputs.dang }}
+          JOB_ID: ${{ inputs.job_id }}
+          KENH: ${{ inputs.kenh }}
+        run: |
+          printf '%s' "$DANG" > ghi.json
+          node anime/dang_meta.js v/info.json ghi.json "$JOB_ID" "$KENH" > meta.json || echo "SOAN_LOI=1" >> "$GITHUB_ENV"
+      - name: Dang
+        if: env.SOAN_LOI != '1'
+        env:
+          YT_TOKEN: ${{ secrets[format('YT_TOKEN_{0}', inputs.kenh)] }}
+          TIKTOK_SECRET: ${{ secrets.TIKTOK_SECRET }}
+          TIKTOK_TOKEN: ${{ secrets.TIKTOK_TOKEN }}
+          THU: ${{ inputs.thu }}
+        run: |
+          A=""; [ "$THU" = "1" ] && A="--thu"
+          python3 anime/dang.py --meta meta.json --video "$VIDEO" --out ket_qua.json --tiktok-token-moi tt_moi.json $A
+      - name: Luu token TikTok moi
+        # TikTok may hand back a new refresh token; store it so the next post still works
+        if: always() && hashFiles('tt_moi.json') != ''
+        env:
+          GH_TOKEN: ${{ secrets.GH_PAT }}
+        run: |
+          if gh secret set TIKTOK_TOKEN --repo "$GITHUB_REPOSITORY" < tt_moi.json; then echo "Đã lưu token TikTok mới"; else
+            python3 - <<'EOF'
+          import json
+          k = json.load(open("ket_qua.json", encoding="utf-8"))
+          k.setdefault("tiktok", {}).setdefault("canh_bao", []).append(
+              "TikTok vừa cấp refresh token mới nhưng máy không lưu được vào secret TIKTOK_TOKEN (GH_PAT thiếu quyền Secrets). Lần đăng sau có thể phải đăng nhập lại.")
+          json.dump(k, open("ket_qua.json", "w", encoding="utf-8"), ensure_ascii=False)
+          EOF
+          fi
+          rm -f tt_moi.json
+      - name: Ghi ket qua
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          JOB_ID: ${{ inputs.job_id }}
+        run: |
+          python3 - <<'EOF'
+          import json, os, time
+          if os.path.exists("ket_qua.json"):
+              k = json.load(open("ket_qua.json", encoding="utf-8"))
+          elif os.path.exists("meta.json") and os.path.getsize("meta.json"):
+              k = json.load(open("meta.json", encoding="utf-8"))
+              k = {"id": os.environ["JOB_ID"], "loi": k.get("loi") or "Máy đăng dừng giữa chừng. Mở mục Actions trên GitHub để xem."}
+          else:
+              k = {"id": os.environ["JOB_ID"], "loi": "Không lấy được phim để đăng."}
+          k.setdefault("luc", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()))
+          k["run"] = f"{os.environ['GITHUB_SERVER_URL']}/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"
+          try:
+              d = json.load(open("v/dang.json", encoding="utf-8"))
+          except Exception:
+              d = {"lan": []}
+          d["lan"] = ([k] + d.get("lan", []))[:10]
+          json.dump(d, open("dang.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+          EOF
+          gh release upload "am-$JOB_ID" dang.json --clobber || true

@@ -14,6 +14,9 @@ const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du h�
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
+const DANG_WF = 'dang.yml';           // đăng phim anime lên YouTube / TikTok (anime/dang.py)
+// YouTube channels: key = the part after YT_TOKEN_ in the GitHub secret name
+const KENH_YT = [{ key: 'BOONG', ten: 'Boong Kể Chuyện' }, { key: 'AHTHIRATHE', ten: 'AH THÌ RA THẾ' }];
 const enc = new TextEncoder();
 
 async function sha256(s) {
@@ -144,7 +147,7 @@ async function dsPhim(env, url, dau, mon) {
       if (!info.ok) continue;
       const at = r.published_at || r.created_at;
       if (!het && Date.parse(at) < han) { an++; continue; }
-      items.push({ id: r.tag_name.slice(dau.length), title: info.title, seconds: info.seconds, at, script: info.script || '', ...mon(info) });
+      items.push({ id: r.tag_name.slice(dau.length), title: info.title, seconds: info.seconds, at, script: info.script || '', ...mon(info, r) });
     }
     if (rels.length < 100) break;
   }
@@ -278,6 +281,65 @@ async function status(env, id, loai = 'job', wf = WF) {
       : 'Máy dựng gặp lỗi. Mở mục Actions trên GitHub để xem chi tiết.', url: run.html_url };
   }
   return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, since: run.run_started_at || run.created_at };
+}
+
+// ---------- đăng YouTube / TikTok: kiểm tra bài đăng, gửi cho dang.yml, đọc kết quả ----------
+const YT_PRIVACY = ['private', 'unlisted', 'public'];
+const TT_PRIVACY = ['SELF_ONLY', 'MUTUAL_FOLLOW_FRIENDS', 'FOLLOWER_OF_CREATOR', 'PUBLIC_TO_EVERYONE'];
+const chuoi = (v, n) => String(v ?? '').slice(0, n);
+function kiemDang(d) {
+  const loi = [], y = d.youtube || {}, t = d.tiktok || {};
+  const nen = (Array.isArray(d.nen) ? d.nen : []).filter(x => x === 'youtube' || x === 'tiktok');
+  if (!nen.length) loi.push('Chọn ít nhất một nơi đăng.');
+  const kenh = String(d.kenh || KENH_YT[0].key).toUpperCase();
+  if (!/^[A-Z0-9_]{1,30}$/.test(kenh)) loi.push('Kênh YouTube không hợp lệ.');
+  const title = String(y.title || '').replace(/\s+/g, ' ').trim(), desc = String(y.description || '');
+  if (nen.includes('youtube')) {
+    if ([...title].length > 100) loi.push(`Tiêu đề YouTube dài ${[...title].length} ký tự, tối đa 100.`);
+    if (enc.encode(desc).length > 5000) loi.push('Mô tả YouTube quá 5000 byte.');
+  }
+  const caption = String(t.caption || '');
+  if (nen.includes('tiktok') && caption.length > 2200) loi.push(`Chú thích TikTok dài ${caption.length} ký tự, tối đa 2200.`);
+  const yp = YT_PRIVACY.includes(y.privacy) ? y.privacy : 'private', tp = TT_PRIVACY.includes(t.privacy) ? t.privacy : 'SELF_ONLY';
+  // posting publicly is never a default: the page asks first and sends cong_khai: true
+  if (((nen.includes('youtube') && yp === 'public') || (nen.includes('tiktok') && tp === 'PUBLIC_TO_EVERYONE' && t.che_do === 'dang')) && d.cong_khai !== true && !d.thu)
+    loi.push('Đăng công khai cần anh xác nhận.');
+  let publishAt = '';
+  // YouTube publishAt turns a private video public at that time, so it only goes with a confirmed public post
+  if (y.publishAt && yp !== 'public') loi.push('Hẹn giờ nghĩa là tới giờ video tự công khai: chọn Hiển thị Công khai.');
+  else if (y.publishAt) { const x = Date.parse(y.publishAt); if (!(x > Date.now() + 60e3)) loi.push('Giờ hẹn đăng phải ở tương lai.'); else publishAt = new Date(x).toISOString(); }
+  const tags = (Array.isArray(y.tags) ? y.tags : String(y.tags || '').split(',')).map(x => chuoi(x, 100).replace(/[<>#]/g, '').trim()).filter(Boolean).slice(0, 40);
+  return { loi, kenh, dang: { nen, youtube: { title, description: desc, tags, privacy: yp, ...(publishAt ? { publishAt } : {}) }, tiktok: { caption, che_do: t.che_do === 'dang' ? 'dang' : 'nhap', privacy: tp } } };
+}
+// auto-post after render: only where and how; the text is generated from the script in dang.yml. Never public.
+function tuDang(x) {
+  const nen = (Array.isArray(x.nen) ? x.nen : []).filter(v => v === 'youtube' || v === 'tiktok');
+  const kenh = String(x.kenh || KENH_YT[0].key).toUpperCase().replace(/[^A-Z0-9_]/g, '').slice(0, 30) || KENH_YT[0].key;
+  return { tu_dong: true, kenh, nen: nen.length ? nen : ['youtube'], youtube: { privacy: x.yt_privacy === 'unlisted' ? 'unlisted' : 'private' }, tiktok: { che_do: 'nhap' } };
+}
+async function cauHinhDang(env) {
+  // secret names only (never values); needs a token allowed to read Actions secrets, otherwise "unknown"
+  const s = await ghJson(env, '/actions/secrets?per_page=100');
+  const ten = s && s.secrets ? new Set(s.secrets.map(x => x.name)) : null, co = n => ten ? ten.has(n) : null;
+  return { kenh: KENH_YT.map(k => ({ ...k, co: co('YT_TOKEN_' + k.key) })), tiktok: ten ? co('TIKTOK_SECRET') && co('TIKTOK_TOKEN') : null };
+}
+async function docAsset(env, asset) {
+  const r = await gh(env, `/releases/assets/${asset.id}`, { headers: { accept: 'application/octet-stream' }, redirect: 'manual' });
+  const loc = r.headers.get('location');
+  const src = loc ? await fetch(loc) : r;
+  return src.ok ? src.text() : null;
+}
+async function trangThaiDang(env, id) {
+  const [rel, runs] = await Promise.all([ghJson(env, `/releases/tags/am-${id}`), ghJson(env, `/actions/workflows/${DANG_WF}/runs?per_page=30`)]);
+  const run = (runs && runs.workflow_runs || []).find(r => (r.display_title || '') === `dang ${id}`);
+  const a = rel && (rel.assets || []).find(x => x.name === 'dang.json');
+  let lan = [];
+  if (a) { try { lan = JSON.parse(await docAsset(env, a) || '{}').lan || []; } catch (e) { lan = []; } }
+  const moi = lan[0] || null;
+  if (run && run.status !== 'completed') return { state: run.status === 'queued' ? 'cho' : 'dang', url: run.html_url, lan };
+  if (run && run.conclusion !== 'success' && (!moi || Date.parse(moi.luc) < Date.parse(run.created_at)))
+    return { state: 'loi', error: 'Máy đăng gặp lỗi. Mở mục Actions trên GitHub để xem chi tiết.', url: run.html_url, lan };
+  return { state: moi ? 'xong' : 'chua', lan };
 }
 
 async function videoProxy(req, env, id, dl, loai = 'job') {
@@ -451,7 +513,7 @@ export default {
         if (script.trim().length < 20) return err('Kịch bản quá ngắn.');
         if (script.length > 40000 || script.split(/^VẼ (?:ĐỒ|CẢNH|NGƯỜI)/m)[0].length > 16000) return err('Kịch bản quá dài. Kiểu này dựng tối đa khoảng 8 phút, hãy chia thành nhiều phần.');
         const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-        const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich', 'khoi'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: Math.max(0, Math.min(100, Number(d.nhac_vol ?? 50) || 0)), giong_ke: String(d.giong_ke || '').slice(0, 30), khung: d.khung === 'ngang' ? 'ngang' : 'doc' });
+        const job = JSON.stringify({ id, script, che: ['ke', 'duhoc', 'cotich', 'khoi'].includes(d.che) ? d.che : 'ke', nhac: String(d.nhac || '').replace(/[^a-z0-9_]/g, '').slice(0, 50), nhac_vol: Math.max(0, Math.min(100, Number(d.nhac_vol ?? 50) || 0)), giong_ke: String(d.giong_ke || '').slice(0, 30), khung: d.khung === 'ngang' ? 'ngang' : 'doc', ...(d.tu_dang ? { dang: tuDang(d.tu_dang) } : {}) });
         const r = await gh(env, `/actions/workflows/${AM_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, job } }) });
         if (!r.ok) return err('GitHub không nhận lệnh dựng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
         return json({ ok: true, id });
@@ -488,7 +550,7 @@ export default {
       if (am) return json(await status(env, am[1], 'am', AM_WF));
       am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
       if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
-      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ che: i.che, khung: i.khung || 'doc', bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
+      if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', (i, r) => ({ che: i.che, khung: i.khung || 'doc', bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong, co_dang: (r.assets || []).some(a => a.name === 'dang.json') })));
       if (p === '/api/am/xoa' && req.method === 'POST') {
         const id = String((await req.json()).id || '').replace(/[^a-z0-9]/g, '');
         const rel = id && await ghJson(env, `/releases/tags/am-${id}`);
@@ -498,6 +560,22 @@ export default {
         }
         return json({ ok: true });
       }
+      // ---------- ĐĂNG YOUTUBE / TIKTOK ----------
+      if (p === '/api/am/dang/cau_hinh') return json(await cauHinhDang(env));
+      if (p === '/api/am/dang' && req.method === 'POST') {
+        const d = await req.json().catch(() => ({}));
+        const id = String(d.id || '').replace(/[^a-z0-9]/g, '');
+        const k = kiemDang(d);
+        if (!id) return err('Thiếu mã phim.');
+        if (k.loi.length) return err(k.loi.join(' '));
+        const rel = await ghJson(env, `/releases/tags/am-${id}`);
+        if (!rel || !(rel.assets || []).some(a => a.name.endsWith('.mp4'))) return err('Không thấy phim này, có thể đã bị xoá.', 404);
+        const r = await gh(env, `/actions/workflows/${DANG_WF}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main', inputs: { job_id: id, kenh: k.kenh, dang: JSON.stringify(k.dang), thu: d.thu ? '1' : '0' } }) });
+        if (!r.ok) return err('GitHub không nhận lệnh đăng (' + r.status + '): ' + (await r.text()).slice(0, 200), 502);
+        return json({ ok: true, id, thu: !!d.thu });
+      }
+      am = p.match(/^\/api\/am\/dang\/([a-z0-9]+)$/);
+      if (am) return json(await trangThaiDang(env, am[1]));
       // ---------- PHIM KỊCH TÍNH ----------
       let kt = p.match(/^\/kt\/(nhan_vat|kho|do_vat|ghep|may)\.js$/);
       if (kt || p === '/kt/mau.txt' || p === '/kt/mau_ke.txt' || p === '/kt/mau_du_hoc.txt') {
