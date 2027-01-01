@@ -421,17 +421,18 @@ function vaCam(e,L,S){const y0=L.length?Math.min(...L.map(n=>n.d.vt[1])):0,P=[e.
  const d=[P[0]-C[0],P[1]-C[1],P[2]-C[2]],D=Math.hypot(...d);return{x:C[0],y:C[1],z:C[2],f:kep(D*(W/2)/1.25,560,1400),hor:H*.44,yaw:Math.atan2(d[0],d[2]),pitch:Math.atan2(d[1],Math.hypot(d[0],d[2]))};}
 // interior bounds from the room's walls (null when the scene has no side walls)
 function phongKB(S){if(S._ph!==undefined)return S._ph;if(S.khung&&!S.ngoaiTroi){const[a,c]=S.khung;if(c[0]-a[0]<14&&c[0]-a[0]>2.5&&c[1]>2.2&&c[1]<6)return S._ph={xL:a[0],xR:c[0],z0:a[2],yT:c[1]};}let xL=-1e9,xR=1e9,z0=-1e9,yT=1e9,co=0;for(const[a,b]of S.vat||[]){const w=b[0]-a[0],d=b[2]-a[2],h=b[1]-a[1];if(h>2&&w<.5&&d>2){if(b[0]<0)xL=Math.max(xL,b[0]);else xR=Math.min(xR,a[0]);co++;}if(w>3&&d>2&&h<.5&&a[1]>2)yT=Math.min(yT,a[1]);if(w>3&&d>2&&b[1]<=.02&&a[1]<0)z0=Math.max(z0,a[2]);}return S._ph=co>=2&&xL>-1e8&&xR<1e8?{xL,xR,z0,yT}:null;}
-// Moves are snappy: ~80% of each move lands in the first 0.35 s after the cut, then a slow creep keeps the frame alive.
-function gocMay(s,cam,L,t,S,D){const M=s.may;if(!M||M.k==='thang')return cam;const u=kep((t-s.t0)/Math.max(.5,s.t1-s.t0)),k=.8*(1-Math.exp(-(t-s.t0)*8))+.2*u,G=L.filter(n=>n.d.J&&(M.k==='mo'||!s.ai||!s.ai.length||s.ai.includes(n.p.ten))),A=G.length?G:L.filter(n=>n.d.J);if(!A.length)return cam;
+// The camera never rests: a quick start after the cut, then the move keeps travelling at a steady pace to the next cut.
+function gocMay(s,cam,L,t,S,D){const M=s.may;if(!M||M.k==='thang')return cam;const u=kep((t-s.t0)/Math.max(.5,s.t1-s.t0)),k=.4*(1-Math.exp(-(t-s.t0)*7))+.6*u,G=L.filter(n=>n.d.J&&(M.k==='mo'||!s.ai||!s.ai.length||s.ai.includes(n.p.ten))),A=G.length?G:L.filter(n=>n.d.J);if(!A.length)return cam;
  const hd=n=>[n.d.vt[0],n.d.vt[1]+n.d.J[2][1]*(n.d.sc||1),n.d.vt[2]];let T=[0,0,0];for(const n of A){const h=hd(n);T=T.map((v,i)=>v+h[i]/A.length);}
  const R0=phongKB(S),ngoai=!!(D&&D.ngoaiTroi),tu=R0||ngoai,Zt=Math.max(.6,T[2]-cam.z),sc=cam.f/Zt,b=M.ben;if(s.k==='rong'||M.k==='mo')T[1]*=.75;const yT=cam.hor-(T[1]-cam.y)*sc;
  let C=null,sc2=sc;
  if(M.k==='doidap'){const X=A[0],O=L.filter(n=>n!==X&&n.d.J&&!n.p.phu).sort((a,c)=>Math.abs(a.d.vt[0]-X.d.vt[0])-Math.abs(c.d.vt[0]-X.d.vt[0]))[0];if(O&&tu){const Sh=hd(X),Lh=hd(O),sd=Math.sign(Lh[0]-Sh[0])||1;C=[Lh[0]+sd*.82,Lh[1]+.12,Lh[2]-1.62+.2*k];T=[Sh[0]*.94+Lh[0]*.06,Sh[1]-.06,Sh[2]];sc2=sc*1.1;   // the listener is only a blurred shoulder at the frame edge
    const xo=(d,y)=>{d.yaw=y;d.YAW=cv(qy(y));},hu=(a,c)=>Math.atan2(-(c[0]-a[0]),-(c[2]-a[2]));xo(O.d,Math.PI+hu(O.d.vt,X.d.vt));xo(X.d,Math.PI+kep(hu(X.d.vt,O.d.vt),-.8,.8)*.7);}}
- if(!C){let yaw={mo:b*(.42-.32*k),xien:b*(.28+.26*k),day:b*.14,thap:b*(.16+.14*k),cao:-b*(.18+.12*k),can:b*(.06+.12*k),vong:b*(-.62+1.24*k),doidap:b*(.2+.12*k)}[M.k]??0,pit={mo:-.14,thap:.17-.05*k,cao:-.28+.06*k,day:-.03,can:-.02}[M.k]??-.05;
+ if(!C){let yaw={mo:b*(.42-.36*k),xien:b*(.22+.36*k),day:b*(.06+.16*k),thap:b*(.06+.34*k),cao:-b*(.12+.24*k),can:b*(-.06+.32*k),vong:b*(-.62+1.24*k),doidap:b*(.2+.12*k)}[M.k]??0,pit={mo:-.14,thap:.2-.06*k,cao:-.28+.06*k,day:-.03,can:.1-.03*k}[M.k]??-.05;
   const m={day:1.42-.52*k,thap:1.16-.22*k,cao:1.16-.22*k,can:1.16-.16*k,xien:1.08-.14*k,doidap:1.1-.16*k}[M.k]??1;sc2=sc/m;if(M.k==='mo'&&s.k!=='rong')sc2=Math.min(sc2,sc*.5);
   if(!tu){yaw=kep(yaw,-.16,.16);pit=kep(pit,-.07,.07);}
-  const Dd=tu?Math.min(Zt*m,R0?3.2:4.5):Zt*m;C=[T[0]-Dd*Math.sin(yaw)*Math.cos(pit),T[1]-Dd*Math.sin(pit),T[2]-Dd*Math.cos(yaw)*Math.cos(pit)];if(M.k==='mo'||M.k==='xien')C[0]+=b*.6*(k-.5);}
+  // close dialogue shots (close, low): a wide lens right up at the face, so the blocks loom big
+  const Dd=(tu?Math.min(Zt*m,R0?3.2:4.5):Zt*m)*(M.k==='can'||M.k==='thap'?.55:1);C=[T[0]-Dd*Math.sin(yaw)*Math.cos(pit),T[1]-Dd*Math.sin(pit),T[2]-Dd*Math.cos(yaw)*Math.cos(pit)];if(M.k==='mo'||M.k==='xien')C[0]+=b*.6*(k-.5);}
  if(R0){C[2]=Math.max(C[2],R0.z0+.45);C[0]=kep(C[0],R0.xL+.4,R0.xR-.4);C[1]=kep(C[1],.4,(R0.yT<1e8?R0.yT:3)-.35);}else C[1]=Math.max(C[1],.35);
  const d=[T[0]-C[0],T[1]-C[1],T[2]-C[2]],Dc=Math.hypot(...d),f=kep(sc2*Dc,560,2800),hh=s.i*1.7;
  // light handheld energy: smooth multi-sine wobble, never a locked-off frame
