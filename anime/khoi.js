@@ -128,11 +128,11 @@ const PK_TU=[[/nón lá/,512],[/mũ bảo hiểm|nón bảo hiểm/,1024],[/băn
 function pkTu(s){s=(s||'').normalize('NFC').toLowerCase();let p=0,hat=0;for(const[r,b]of PK_TU)if(r.test(s)){if(b===1&&p&2)continue;if(b&MU_KHOI){if(hat)continue;hat=1;}p|=b;s=s.replace(r,' ');}return p;}
 function khoiHoa(id,mo){
  const pt=pkTu(mo),k='khoi_'+id+(pt?'_'+pt:'');if(VAI[k])return k;const v=VAI[id]||VAI.nam,nu=!!v.nu,h=[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
- const gia=!!(v.mat&&v.mat.gia),T=nu?(gia?[23,18,5,23]:[15,16,18,20,22,17,3,11]):(gia?[8,21,9,23,0]:[13,14,17,19,21,22,24,9,10,6]),tk=T[h%T.length],khan=v.khan||(tk===6?['#e8453a','#8a2030']:['#ff6f9e','#b0386a']),m=v.mat||{};
- let pk=pt||((m.kinh?1:0)|(m.kinhDen?2:0)|(v.mu&&tk!==6?4:0));if(pk&MU_KHOI&&tk===6)pk&=~4;if(!pk){const P=[0,0,1,tk===6?0:4,tk===6?0:8,32,64,128,256,2048];pk=P[(h>>>3)%P.length];}
+ const mo_=((mo||'')+' '+(v.ten||'')).normalize('NFC').toLowerCase(),gia=/ông|bà|cụ|già|lão|bạc/.test(mo_),T=nu?(gia?[23,18,5,23]:[15,16,18,20,22,17,3,11]):(gia?[8,21,9,23,0]:[13,14,17,19,21,22,24,9,10]),tk=T[h%T.length],khan=v.khan||(tk===6?['#e8453a','#8a2030']:['#ff6f9e','#b0386a']),m=v.mat||{};
+ let pk=pt||((m.kinh?1:0)|(m.kinhDen?2:0)|(v.mu&&tk!==6?4:0));if(pk&MU_KHOI&&tk===6)pk&=~4;if(!pk){const P=[0,0,1,32,64,128,256,2048];pk=P[(h>>>3)%P.length];}
  const MAU=[['#e8453a','#8a2030'],['#3a8ae8','#1f4c9e'],['#ffd23a','#c0841a'],['#3cc46a','#1c7448'],['#a77ae0','#5c3c9c']];
- // face hair for grown men: older ones more often; colour follows the hair. Conical hat and helmet only when the script names them
- const RAU=gia?[{ria:1},{rau:2},{ria:2},{rau:3,ria:1},{}]:[{},{},{},{rau:1},{ria:2},{rau:3}],mt=nu||m.ria||(v.sc||1)<.9?{}:RAU[(h>>>11)%RAU.length],tc=v.toc_||['#2a2230'];
+ // no hat unless the description names one. Face hair for grown men: from the description, else older ones more often; colour follows the hair
+ const RAU=gia?[{ria:1},{rau:2},{ria:2},{rau:3,ria:1},{}]:[{},{},{},{rau:1},{ria:2},{rau:3}],mt=nu||(v.sc||1)<.9?{}:/râu dê/.test(mo_)?{rau:3,ria:1}:/lún phún|lởm chởm/.test(mo_)?{rau:1}:/râu/.test(mo_)&&!/không râu/.test(mo_)?{rau:2,ria:2}:/ria/.test(mo_)?{ria:2}:m.ria?{}:RAU[(h>>>11)%RAU.length],tc=v.toc_||['#2a2230'];
  // plain tops get one of our prints and a pattern; special outfits (suit, apron, uniform) keep theirs
  const tron=!v.aoK||/^(tron|nam|nam_balo|nu)$/.test(v.aoK),IN=['khoi_sao','khoi_boong','khoi_nui','khoi_tui','khoi_meo','khoi_set',''],vk=tron?[0,1,2,3,5,0,4][(h>>>14)%7]|((h>>>17)%3===0?16:0):0;
  VAI[k]={...v,id:k,ten:(v.ten||id)+' (khối)',goi:[],tu:1,khoi:1,toc:9,tocK:tk,khan,pk,pkA:pk&512?['#eadba0','#a8925a']:MAU[(h>>>6)%MAU.length],pkB:['#2a2630','#0e0c12'],vanK:vk,...(tron&&IN[(h>>>20)%IN.length]?{aoK:IN[(h>>>20)%IN.length]}:{}),mat:{...m,...mt,mauRau:gia?'#d8d6e2':tc[0],kinh:0,kinhDen:0,khoi:1,nu:nu?1:0}};return k;}

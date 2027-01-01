@@ -188,13 +188,13 @@ float tocMem(vec3 h,int k){
   for(int i=0;i<10;i++){float a=float(i)*.6283+.31;vec2 cs=vec2(sin(a),cos(a));if(cs.y>.55)continue;t=sm(t,length(h-vec3(cs.x*R0,.10,cs.y*R0-.02))-rr,.02);}
   for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 cs=vec2(sin(a),cos(a));t=sm(t,length(h-vec3(cs.x*R0*.78,.25,cs.y*R0*.78-.02))-rr,.02);}
   for(int i=0;i<3;i++){float a=float(i)*2.094;t=sm(t,length(h-vec3(sin(a)*.08,k==17?.36:.32,cos(a)*.08-.02))-rr*1.1,.02);}}
- if(k==22){t=sm(t,cpT(h,vec3(.02,.30,.16),vec3(.22,.12,.25),.07,.03),.04);t=sm(t,cpT(h,vec3(-.02,.30,.16),vec3(-.22,.12,.25),.07,.03),.04);t=max(t,-cpT(h,vec3(0,.38,.26),vec3(0,.33,-.08),.014,.014));}
+ if(k==22){t=max(elK(h-vec3(0,.07,-.012),vec3(.30,.25,.29)),h.y-.255);t=sm(t,cpT(h,vec3(.03,.24,.19),vec3(.23,.10,.25),.06,.03),.03);t=sm(t,cpT(h,vec3(-.03,.24,.19),vec3(-.23,.10,.25),.06,.03),.03);t=max(t,-cpT(h,vec3(0,.38,.26),vec3(0,.33,-.08),.014,.014));}
  if(k==24){t=max(bx(h-vec3(0,.02,-.005),vec3(.224,.206,.212),.035),.10-h.y);for(int i=0;i<5;i++){float f=float(i)/4.;vec3 b=vec3(0,.21+.03*sin(f*3.),.17-f*.40);t=sm(t,cpT(h,b,b+vec3(0,.17-.05*f,-.07),.068,.01),.03);}}
  if(k==18){t=sm(t,length(h-vec3(0,.33,-.12))-.11,.05);t=sm(t,cpT(h,vec3(-.06,.28,.15),vec3(.20,.12,.27),.07,.03),.05);t=max(t,-cpT(h,vec3(-.06,.36,.22),vec3(-.06,.36,-.2),.01,.01));}
  if(k==19){for(int i=0;i<8;i++){float a=float(i)*2.1+.4;vec3 d=normalize(vec3(sin(a),.9+.3*float(i%2),cos(a)*.8+.2));t=sm(t,cpT(h,vec3(0,.2,0)+d*.12,vec3(0,.2,0)+d*.27,.06,.012),.035);}}
  if(k==20){for(int s=-1;s<=1;s+=2)for(int i=0;i<4;i++){float f=float(i)/3.;t=sm(t,length(h-vec3(float(s)*(.29+.04*f),.10-f*.26,-.04))-mix(.075,.04,f),.04);}t=sm(t,cpT(h,vec3(.0,.28,.15),vec3(.13,.11,.27),.06,.03),.04);t=sm(t,cpT(h,vec3(-.02,.28,.15),vec3(-.13,.11,.27),.06,.03),.04);}
  if(k==21){t=elK(h-vec3(0,.085,-.03),vec3(.27,.215,.27));t=sm(t,elK(h-vec3(0,.21,-.02),vec3(.22,.10,.24)),.06);}
- if(k!=24)t=min(t,shell);t=max(t,-max(.105-h.z,h.y-.10));t=max(t,h.z-.232-max(h.y-.12,0.)*1.3);if(k!=15&&k!=20)t=max(t,cut-h.y);else t=max(t,-.36-h.y);
+ if(k!=24)t=min(t,shell);t=max(t,-max(.105-h.z,h.y-.10));t=max(t,min(h.z-.232,.16-h.y));if(k!=15&&k!=20)t=max(t,cut-h.y);else t=max(t,-.36-h.y);
  return t;}
 vec2 mapKhoi(vec3 p){
  vec2 r=vec2(9.,0.);
