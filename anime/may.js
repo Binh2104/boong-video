@@ -51,7 +51,7 @@ function docKB(s,o={}){
   else if(m=l.match(/^PHẦN\s*(\d+)\s*[:.]?\s*(.*)$/i)){const x={k:'phan',so:m[1],s:m[2].trim()};if(c)them(x);else choPhan.push(x);}
   else if(m=l.match(/^DỪNG HÌNH\s*(?:\(([^)]*)\))?\s*:?\s*(.*)$/i))them({k:'dung',ten:m[1]?lay(m[1]):null,s:m[2].trim()||'TÔI'});
   else if(m=l.match(/^TUA NHANH\s*:?\s*(.*)$/i))them({k:'tua',s:m[1].trim()});
-  else if(m=l.match(/^KẾT\s*:\s*(.+)/i))them({k:'ket',s:m[1].split('|').map(x=>x.trim()).filter(Boolean)});
+  else if(m=l.match(/^KẾT\s*:\s*(.+)/i)){const x={k:'ket',s:m[1].split('|').map(x=>x.trim()).filter(Boolean)};/* blocky: the narrator reads the call to action, so the end card is voiced */if(kb.khoi&&x.s[0]){const h=x.s[0];x.i=kb.loi.length;x.hien=h;kb.loi.push({ai:'ke',ke:1,loi:h.replace(/…|\.\.\./g,',').trim(),hien:h});}them(x);}
   else if(m=l.match(/^NGHĨ\s*(?:\(([^)]*)\))?\s*:\s*(.+)/i))them({k:'nghi',ten:m[1]?lay(m[1]):null,s:m[2]});
   else if(m=l.match(/^BẢNG\s*:\s*([^|]+)(?:\|\s*(?:ghi chú\s*:)?\s*(.+))?/i)){cho={k:'bang',ten:m[1].trim(),ghi:(m[2]||'').trim(),hang:[]};them(cho);}
   else if((m=l.match(/^\+\s*(.+?)\s*=\s*(.+)$/))&&cho){cho.hang.push([m[1],m[2]]);them({k:'hang',b:cho,j:cho.hang.length-1});}
@@ -139,7 +139,7 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     if(kb.khoi&&a){const B=[...tl.shots].reverse().find(q=>q.ci===ci&&['rong','trung','can','nhom'].includes(q.k)&&(q.ai||[]).includes(a));if(B)L=B;}
     shot(t,t+e,{k:'dung',tf:Math.max(L.t0,Math.min(t,L.t1)-.06),ai:a?[a]:[],txt:x.s});am(t,'scratch',1);t+=e;return;}
    if(x.k==='tua'){if(t-t0<.5)return;const e=kb.khoi?1.4:1.7;shot(t,t+e,{k:'tua',a:t0+.1,b:t-.05,txt:x.s});am(t,'tua',1);t+=e;return;}
-   if(x.k==='ket'){const e=kb.khoi?2.0:3.4;shot(t,t+e,{k:'ket',s:x.s});am(t,'ting',.8);if(kb.khoi)for(const p of Object.values(P))if(p.cho)p.ev.push({t:t+.15+.12*(p.s%3),cu:['vẫy tay']});t+=e;return;}
+   if(x.k==='ket'){const d=x.i!==undefined?dai[x.i]||0:0,e=kb.khoi?(d?Math.max(1.3,d+.5):1.6):3.4;shot(t,t+e,{k:'ket',s:x.s});am(t,'ting',.8);if(d)tl.noi.push({t:t+.28,i:x.i});if(kb.khoi)for(const p of Object.values(P))if(p.cho)p.ev.push({t:t+.15+.12*(p.s%3),cu:['vẫy tay']});t+=e;return;}
    // câu có tiếng
    // blocky: a short breath when the voice changes role (narration <-> a character), so lines do not run together
    const v=t+(kb.khoi?.02+(spT!==null&&spT!==(x.k==='noi'?x.ai:'')?.12:0):i===0||c.muc.slice(0,i).every(y=>y.i===undefined)?.22:.05),het=v+d+nghi,y0=t;if(kb.khoi)spT=x.k==='noi'?x.ai:'';tl.noi.push({t:v,i:x.i});const ph=PHAN(x.hien,kb.khoi?(NGANG?16:12):undefined,kb.khoi),tong=ph.reduce((a,p)=>a+p.length+4,0);let q=v;ph.forEach((p,k)=>{const e=k===ph.length-1?v+d+.12:q+d*(p.length+4)/tong;tl.phude.push({t0:q-(k?0:.06),t1:e,s:x.k==='noi'&&!kb.khoi?(k?'':'“')+p+(k===ph.length-1?'”':''):p,noi:x.k==='noi'});q=e;});
