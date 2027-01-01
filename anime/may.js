@@ -17,7 +17,7 @@ const DOAN_C=[['đẩy',/đẩy |đẩy$|xô đổ/],['té ngửa',/té ngửa|n
 const doanE=s=>{s=bo(s);const m=DOAN_E.find(([,r])=>r.test(s));return m&&m[0];},doanC=s=>{s=bo(s);const m=DOAN_C.find(([,r])=>r.test(s));return m&&m[0];};
 const G_NAM=['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Xuân Vĩnh','Phạm Tuyên','Thanh Bình','Adam bựa'],G_NU=['Trúc Ly','Ngọc Huyền','Mai Anh','Quỳnh Anh','Ngọc Linh','Đoan Trang'];
 const LENH=/^\s*(TÊN|KIỂU|KHUNG|NHẠC|VAI|NGƯỜI KỂ|CẢNH|KỂ|VÀO|RA|CHỮ|XOÁY|KẾT|BẢNG|NGUỒN|DẤU|NGHĨ|BÀI ĐĂNG|THẾ GIỚI|SIÊU NĂNG LỰC|PHẦN\s*\d+|DỪNG HÌNH|TUA NHANH)\s*(\([^)]*\))?\s*:/i;
-let CHU_TAT=0,DAU_={},TMP_=null,TMPk='',MO_IN=0,BIA_=0;
+let CHU_TAT=0,DAU_={},TMP_=null,TMPk='',MO_IN=0,BIA_=0,ZC_=null;
 
 function docKB(s,o={}){
  s=s.normalize('NFC').replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={khoi:!!o.khoi||/^\s*THẾ GIỚI\s*:\s*khối/im.test(s),thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
@@ -230,7 +230,7 @@ function mayQuay(s,c,D,P,t){const k=mem((t-s.t0)/Math.max(.8,s.t1-s.t0)),goc={x:
  const dz=f/sc_,cy=1.28,hor=Y+(yy-cy)*sc_,lech=s.k==='can'?.07*(x>0?1:-1):0;return{x:x-lech*0,y:cy,z:z-dz,f,hor,tinh:1};}
 const hopDen=(g,a)=>{if(a<=0)return;g.save();g.globalAlpha=Math.min(1,a);g.fillStyle='#0b0616';g.fillRect(0,0,W,H);g.restore();};
 function veKB(t){let g=G0;const tl=TL_;if(KN&&KN.N.g.isContextLost())throw Error('mất bộ vẽ 3D');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';const s=tl.shots.find(s=>t<s.t1)||tl.shots[tl.shots.length-1],c=tl.canh[s.ci],u=t-s.t0,Q_n=s.ben?c.hai:c,S=layCanh(Q_n.id,Q_n.b),D=KHO[Q_n.id];
- if(s.k==='dung'||s.k==='tua')return veDung(s,u);DAU_={};
+ if(s.k==='dung'||s.k==='tua')return veDung(s,u);DAU_={};if(!CHU_TAT)ZC_=null;
  const P=Object.values(c.P).filter(p=>p.cho&&(!c.hai||p.ben===(s.ben||0))&&p.hien.some(([a,b])=>a<=t+.001&&b>t)),NOISE={};
  const dongNguoi=(L,o={})=>L.map(p=>{const q=dien_(p,t),d=dien(x=>tuThe(q,x),t),v=VAI[p.vai]||VAI.nam;const cv_=q.vat&&q.vat(t),mk=(L=>{let r=0;for(const x of L){if(x[0]>t)break;r=x[1];}return r;});return{d,p,vai:p.vai,do:cv_&&cv_.id,non:mk(p.nonT)>0?1:mk(p.nonT)<0?0:undefined,balo:BALO.has(gocCanh(Q_n.id))&&/^(nam|ban_nam|nu)$/.test(p.vai),mat:()=>matCua(p,t,q.noi(t),mk(p.kinhT))};});
  const phep=(cam,L)=>{for(const n of L){const k=n.d.J&&tuThe(dien_(n.p,t),t).phep;if(!k)continue;const h=raNgoai(n.d,n.d.J[8]),q=pj(cam,h);g.save();g.globalCompositeOperation='screen';for(let i=0;i<26;i++){const R=sr(i+((t*2.2+i/26)|0)*41),w=(t*2.2+i/26)%1,a=R()*6.28,r=w*(120+R()*190),X=q[0]+Math.cos(a)*r,Y=q[1]+Math.sin(a)*r+w*w*90,z=(1-w)*20+3,G=g.createRadialGradient(X,Y,0,X,Y,z*2);G.addColorStop(0,'rgba(255,250,200,.95)');G.addColorStop(.3,'rgba(255,220,110,.6)');G.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=G;g.fillRect(X-z*2,Y-z*2,z*4,z*4);}g.restore();}};
@@ -244,13 +244,13 @@ function veKB(t){let g=G0;const tl=TL_;if(KN&&KN.N.g.isContextLost())throw Error
   // blocky: every shot creeps in, punch-ins hit the beats (centred on the shot's main face), crop shots push in fast
   let cx=W/2,cy=760;const sn=1-Math.exp(-u*7);if(KB_.khoi){z*=1+.05*mem(u/Math.max(1,s.t1-s.t0));let pz=0,ps=0;for(const d of tl.dam||[]){const x=t-d.t;if(x<0||x>1.2||d.t<s.t0-.05)continue;const p=x<.07?x/.07:Math.exp(-(x-.07)*2.6);pz=Math.max(pz,d.a*p);if(x<.3)ps=Math.max(ps,d.a*(1-x/.3));}if(pz){z*=1+pz;zx+=Math.sin(t*91)*ps*40;zy+=Math.cos(t*77)*ps*40;}
    const X=s.va?null:L.find(n=>(s.ai||[]).includes(n.p.ten)&&n.d.J);if(s.va)cy=H*.44;if(X){const q=pj(cam,raNgoai(X.d,X.d.J[2]));if(q&&isFinite(q[0])&&isFinite(q[1])){cx=kep(W/2+(q[0]-W/2)*(EP?.35:.7),W*.25,W*.75);cy=kep(q[1],H*.25,H*.55);}}}
-  if(z!==1||zx){g.translate(cx+zx,cy+zy);g.scale(z,z);g.translate(-cx,-cy);}if(EP&&!KB_.khoi){}else if(s.goc==='nghieng'){const r=KB_.khoi?.045+.03*sn:.06;g.translate(cx,cy);g.rotate((s.i%2?1:-1)*r);g.scale(1.13,1.13);g.translate(-cx,-cy);}else if(s.goc==='sat'){const k=KB_.khoi?EP?1.06+.06*sn:1.2+.12*sn:1.28;g.translate(cx,cy-20);g.scale(k,k);g.translate(-cx,-cy+20);}
+  ZC_=[cx+zx,cy+zy];if(z!==1||zx){g.translate(cx+zx,cy+zy);g.scale(z,z);g.translate(-cx,-cy);}if(EP&&!KB_.khoi){}else if(s.goc==='nghieng'){const r=KB_.khoi?.045+.03*sn:.06;g.translate(cx,cy);g.rotate((s.i%2?1:-1)*r);g.scale(1.13,1.13);g.translate(-cx,-cy);}else if(s.goc==='sat'){const k=KB_.khoi?EP?1.06+.06*sn:1.2+.12*sn:1.28;g.translate(cx,cy-20);g.scale(k,k);g.translate(-cx,-cy+20);}
   veCanh(S,g,cam,L,t,{mo:KB_.khoi&&s.may&&!EP?({doidap:17,thap:10,cao:10,day:12,xien:6,can:13}[s.may.k]??(s.k==='can'?7:0)):s.k==='can'?7:s.k==='trung'?2.5:0,vien:s.k==='can'?6.5:5,giu:cam.tinh?'s'+s.i+'_'+(s.k==='can'?0:Math.floor(u*(D.ngoaiTroi?8:3))):undefined});phep(cam,L);if(typeof veBongBoong==='function')for(const n of L)veBongBoong(g,cam,n,t);if(KB_.khoi&&tl.dan.length)veDan(g,cam,s,t,L);if(c.bien&&c.bien.length)veBienKB(g,cam,c,L,S);if(PH.length)vePha(g,cam,PH,L,S,t);if(KB_.khoi&&s.may&&!EP)tienCanh(g,cam,s,S,D);g.restore();for(const n of L){if(!n.d.J)continue;const J=n.d.J[2],q=pj(cam,raNgoai(n.d,[J[0],J[1]-.03,J[2]]));DAU_[n.p.ten]=[cx+zx+(q[0]-cx)*z,cy+zy+(q[1]-cy)*z,q[2]*.24*n.d.sc*z];}
   if(KB_.khoi)vaChamKB(g,cam,s,t,c,{cx,cy,z,zx,zy});}
  if(S.b==='dem'||D.toi)phuDem(g);else phu(g);
  if(KB_.khoi&&typeof chinhMau==='function')chinhMau(g,{b:S.b,t,s,P});
  // khung ngang: cắt dải 1080 giữa khung ảo (cảnh có bảng, hình to thì lấy dải cao hơn), chữ vẽ thẳng lên ảnh xuất
- if(NGANG){const y=['hinh','bang','xoay','tia','sieu','phan'].includes(s.k)?280:430,o=CO.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.filter='none';o.drawImage(C,0,y,W,KH,0,0,W,KH);g=o;for(const k in DAU_)DAU_[k][1]-=y;}}
+ if(NGANG){const y=['hinh','bang','xoay','tia','sieu','phan'].includes(s.k)?280:430,o=CO.getContext('2d');o.setTransform(1,0,0,1,0,0);o.globalAlpha=1;o.filter='none';o.drawImage(C,0,y,W,KH,0,0,W,KH);g=o;for(const k in DAU_)DAU_[k][1]-=y;if(ZC_)ZC_[1]-=y;}}
  if(!CHU_TAT&&KB_.khoi)qualKB(NGANG?CO:C,t);   // motion blur + anti-aliasing of the picture (text comes after, stays crisp)
  if(!CHU_TAT&&KB_.khoi)try{liaKB(NGANG?CO:C,t);}catch(e){}   // whip smear before any text, so captions and titles stay sharp
  if(CHU_TAT)return NGANG?CO:C;
@@ -478,21 +478,18 @@ function liaKB(c,t){const tl=TL_;if(!KB_||!KB_.khoi||!tl||!tl.shots)return;const
  for(let j=0;j<6;j++){g.globalAlpha=j?.17:1;const x=x0+dir*j*sp/5;for(const d of[0,-w,w])g.drawImage(K,x+d,0);}g.restore();}
 
 
-// ===== Picture quality (Thế giới khối): light motion blur on fast frames, then FXAA over the picture, before any text =====
+// ===== Picture quality (Thế giới khối): a light zoom blur on the snap of every punch-in, then FXAA over the picture, before any text =====
 // The 3D parts are ray-marched in fragment shaders, so WebGL MSAA would not smooth them: one post pass smooths every edge instead.
-// Motion blur: a tiny thumbnail of each frame is compared with the frame before (same shot only); when the picture moves fast
-// (camera whip, punch-in, shake, someone flying) a second sample half a frame earlier is rendered and blended in.
+// Motion blur stays 2D and cheap (no extra renders): the picture is redrawn a few times, slightly bigger each time, around the
+// punch centre while the zoom snaps in. Whip pans already get their own smear (liaKB). A half-frame second sample was tried
+// and dropped: camera shake turned it into double images and it doubled the render time of busy chunks.
 const MB_={n:0,f:0,ms:0,aa:0};
-function srcKB(t){const tl=TL_,m=tl.mo,x=m&&m.a!=null&&t<m.t1?m.a+t:t;return(x!==t?'m':'')+tl.shots.findIndex(s=>x<s.t1);}
-function mbKB(o,t,key){const F=window.FPS_KB||30;let th=MB_.th;if(!th){th=MB_.th=document.createElement('canvas');th.width=54;th.height=Math.round(54*o.height/o.width);MB_.tg=th.getContext('2d',{willReadFrequently:true});}
- const q=MB_.tg;q.setTransform(1,0,0,1,0,0);q.globalAlpha=1;q.drawImage(o,0,0,th.width,th.height);const d=q.getImageData(0,0,th.width,th.height).data;let m=0;
- if(MB_.pv&&MB_.key===key&&Math.abs(MB_.t+1/F-t)<1e-3){const p=MB_.pv;for(let i=0;i<d.length;i+=4)m+=Math.abs(d[i]-p[i])+Math.abs(d[i+1]-p[i+1])+Math.abs(d[i+2]-p[i+2]);m/=d.length*.75*255;}
- MB_.pv=d;MB_.key=key;MB_.t=t;MB_.f++;return .5*kep((m-.014)/.035);}
-function qualKB(o,t){const a=performance.now(),F=window.FPS_KB||30,key=srcKB(t),w=mbKB(o,t,key),t2=t-.5/F;
- if(w>.03&&t2>=0&&srcKB(t2)===key){let B=MB_.b;if(!B){B=MB_.b=document.createElement('canvas');}if(B.width!==o.width||B.height!==o.height){B.width=o.width;B.height=o.height;}
+function mbKB(t){let k=0;for(const d of TL_.dam||[]){const x=t-d.t;if(x>=0&&x<.12)k=Math.max(k,d.a/.13*(1-x/.12*.6));}return Math.min(1.2,k);}
+function qualKB(o,t){const a=performance.now(),k=ZC_?mbKB(t):0;MB_.f++;
+ if(k>.05){let B=MB_.b;if(!B)B=MB_.b=document.createElement('canvas');if(B.width!==o.width||B.height!==o.height){B.width=o.width;B.height=o.height;}
   const bg=B.getContext('2d');bg.setTransform(1,0,0,1,0,0);bg.globalAlpha=1;bg.globalCompositeOperation='copy';bg.drawImage(o,0,0);bg.globalCompositeOperation='source-over';
-  const dk=DAU_;CHU_TAT=1;try{veKB(t2);}finally{CHU_TAT=0;DAU_=dk;}
-  const g=o.getContext('2d');g.setTransform(1,0,0,1,0,0);g.filter='none';g.globalCompositeOperation='source-over';g.globalAlpha=1-w;g.drawImage(B,0,0);g.globalAlpha=1;MB_.n++;}
+  const g=o.getContext('2d'),[x,y]=ZC_;g.save();g.setTransform(1,0,0,1,0,0);g.filter='none';g.globalCompositeOperation='source-over';
+  for(let j=1;j<=4;j++){const z=1+.011*k*j;g.globalAlpha=.2;g.setTransform(z,0,0,z,x*(1-z),y*(1-z));g.drawImage(B,0,0);}g.restore();MB_.n++;}
  const b=performance.now();MB_.ms+=b-a;aaKB(o);MB_.aa+=performance.now()-b;}
 const FXAA_=`#version 300 es
 precision highp float;uniform sampler2D T;uniform vec2 R;out vec4 o;

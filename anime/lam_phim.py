@@ -70,9 +70,8 @@ def phan(tam, k):
     with sync_playwright() as p:
         F = d.get('fps', FPS); khoi = d['job'].get('che') == 'khoi'
         b, pg, loi = mo(p, d['job'].get('khung')); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e,f])=>{dungKB(kb,d);ENV_=e;window.FPS_KB=f}', [d['dai'], d['env'], F])
-        if khoi and a > 0: pg.evaluate("t=>{veKB(t)}", (a - 1) / F)   # the frame before this chunk, so motion blur knows the first frame's motion too
         f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(F), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-                              '-c:v', 'libx264', '-crf', os.environ.get('CRF', '18'), '-preset', os.environ.get('PRESET', 'slow' if khoi else 'medium')] + (['-tune', 'animation'] if khoi else []) + [ra + '.t.mp4'], stdin=subprocess.PIPE)
+                              '-c:v', 'libx264', '-crf', os.environ.get('CRF', '19'), '-preset', os.environ.get('PRESET', 'slow' if khoi else 'medium')] + (['-tune', 'animation'] if khoi else []) + [ra + '.t.mp4'], stdin=subprocess.PIPE)
         for i in range(a, c):
             f.stdin.write(base64.b64decode(pg.evaluate("t=>veKB(t).toDataURL('image/jpeg',.97)", i / F).split(',')[1])); nhip[:] = [time.time(), 45]
             if (i - a) % F == 0: log(f'khúc {k}: {i - a}/{c - a} ({time.time() - t0:.0f}s)')
