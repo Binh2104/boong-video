@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 root = Path(__file__).resolve().parents[1]
 SCRIPT = """TÊN: Thử cá bay
 THẾ GIỚI: khối
-VAI: Tôi = cậu bé áo đỏ; Chú Ba = chú có râu; Cô bán cá = cô bán cá đội nón lá; Bé Na = em gái; Mẹ = mẹ đeo tạp dề; Bố = bố có râu
+VAI: Tôi = cậu bé áo đỏ; Chú Ba = chú có râu; Cô bán cá = cô bán cá đội nón lá; Bé Na = em gái; Mẹ = mẹ đeo tạp dề; Bố = bố có râu; Bà = bà tóc bạc
 CẢNH: Trong nhà, tối | Chú Ba, Tôi
 KỂ: Một con cá mập lao qua cửa sổ, tát bốp vào mặt chú. | Chú Ba (sợ)
 KỂ: Nói dối nhỏ thì cá cơm tát bốp. Nói dối to thì cá lóc tát bốp. | Chú Ba (ngạc nhiên)
@@ -20,6 +20,10 @@ KỂ: Tôi nhắm mắt chờ. Một giây. | Tôi (sợ)
 CẢNH: Bến sông, tối | Tôi, Bé Na
 KỂ: Đêm nào bé Na cũng cầm đèn ra bến đợi. | Bé Na (buồn)
 Bé Na (buồn): Anh ơi, mai bố có về không?
+CẢNH: Sân nhà, tối | Bà, Tôi
+KỂ: Nhưng có một người chưa bao giờ bị dép bay trúng. Là bà. | Tôi (buồn)
+KỂ: Dép cũng không hề đập trúng ai. | Tôi (buồn)
+KỂ: Bữa nào bà cũng bê nồi cơm ra, xới hết cho tôi. | Tôi (buồn)
 CẢNH: Làng quê, sáng | Mẹ, Bố, Tôi
 KỂ: Mẹ tôi đánh rơi cả nồi canh. | Mẹ (ngạc nhiên)
 KỂ: Cả làng im lặng nhìn chai rượu trên tay bố. | Tôi (ngạc nhiên)
@@ -29,7 +33,7 @@ JS = """(s)=>{thuGia(s,{kieu:'khoi',khoi:true});const tl=TL_;const held=(n,t)=>{
  const e=k=>tl.bay.filter(b=>b.k===k).map(b=>({id:b.id,ai:b.ai,tu:b.tu,t:b.t,t1:b.t1}));const mat=(n,x)=>tl.canh.some(c=>c.P[n]&&c.P[n].mat.some(m=>m[1]===x));
  const tuot=tl.bay.find(b=>b.k==='tuot'),voi=tl.bay.find(b=>b.k==='de'),na=tl.canh.find(c=>c.P['Bé Na']);
  return {bay:e('bay'),mua:e('mua'),de:e('de'),tuot:tuot&&{id:tuot.id,ai:tuot.ai,before:held('Mẹ',tuot.t-.2),after:held('Mẹ',tuot.t+.3)},vb:tl.shots.filter(s=>s.vb).length,
-  den:na&&held('Bé Na',na.t1-.3),chai:voi&&held('Bố',voi.t-.5),me:held('Cô bán cá',tl.canh[1].t0+.5),nham:mat('Tôi','nham'),dau:mat('Chú Ba','dau')||mat('Chú Ba','dau2'),chong:mat('Bố','chong')};}"""
+  den:na&&held('Bé Na',na.t1-.3),noi:(()=>{const c=tl.canh.find(c=>c.P['Bà']);return c&&[held('Bà',c.t1-.3),held('Tôi',c.t1-.3),tl.bay.filter(b=>b.ci===tl.canh.indexOf(c)).length];})(),chai:voi&&held('Bố',voi.t-.5),me:held('Cô bán cá',tl.canh[1].t0+.5),nham:mat('Tôi','nham'),dau:mat('Chú Ba','dau')||mat('Chú Ba','dau2'),chong:mat('Bố','chong')};}"""
 
 with sync_playwright() as p:
     b = p.chromium.launch(args=['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
@@ -51,6 +55,8 @@ ok = [
     ('bottle in Bố\'s hand', r['chai'] == 'chai'),
     ('fish seller holds her tray', r['me'] == 'me_ca'),
     ('eyes shut, hit face', r['nham'] and r['dau']),
+    ('"chưa bao giờ bị dép bay trúng" / "không hề đập trúng": nothing flies', r['noi'] and r['noi'][2] == 0),
+    ('"bà bê nồi cơm, xới cho tôi": the pot goes to Bà, not Tôi', r['noi'] and r['noi'][0] == 'noi_' and r['noi'][1] != 'noi_'),
 ]
 bad = [n for n, v in ok if not v]
 for n, v in ok: print('ok  ' if v else 'FAIL', n)

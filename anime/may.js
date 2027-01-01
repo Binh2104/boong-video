@@ -333,7 +333,8 @@ function vatBayKB(tl,x,v,d,ci,P,cu,am,ai,at,lo0){if(!tl.bay)tl.bay=[];
  const sP=ai&&P[ai]&&P[ai].cho?ai:null;
  // 1. a thing flies (or falls) into someone's face
  let last=-99;for(const m of lo.matchAll(VB_HIT)){const i=m.index;if(i-last<16)continue;const[a,b]=cau(i),win=lo.slice(Math.max(a,i-80),i);let best=null;for(const o of VBAY)for(const q of win.matchAll(o.re)){const j=q.index+q[0].length;if(!best||j>best.j||(j===best.j&&q[0].length>best.n))best={...o,j,n:q[0].length};}
-  if(!best)continue;last=i;const S=lo.slice(a,b);let tg=sP;const sau=lo0.slice(i,b);for(const n of Object.keys(P))if(P[n].cho&&coTu(bo(sau),bo(n)))tg=n;if(!tg)continue;
+  if(!best)continue;if(/(?<![\p{L}])(chưa|không|chẳng|chả|đừng|chưa hề|không hề)(?![\p{L}])/u.test(lo.slice(Math.max(a,best.j-best.n-24),i)))continue;   /* negated: nothing flies */
+  last=i;const S=lo.slice(a,b);let tg=sP;const sau=lo0.slice(i,b);for(const n of Object.keys(P))if(P[n].cho&&coTu(bo(sau),bo(n)))tg=n;if(!tg)continue;
   const roi=/rơi|từ trên trời|từ trên cao|rớt/.test(S),k=roi?(best.sz>=3?'de':'roi'):'bay',tu=/cửa sổ/.test(S)?'cuaso':/vọt lên|nhảy lên|bật dậy|bật lên|từ dưới|nhảy khỏi|trên mẹt|dưới sông|dưới nước/.test(S)?'duoi':'ben',t=at(i),sL=rd(1)<.5?-1:1,TF=k==='de'?.75:best.sz<.3?.42:best.sz<1?.5:.58;
   const e={k,ci,t,id:best.id,sz:best.sz,ai:tg,tu,sL,TF};tl.bay.push(e);const p=P[tg];
   am(t-TF,'vut',.8);if(tu==='cuaso')am(t-TF+.04,'kinh_vo',.6);
@@ -352,7 +353,7 @@ function vatBayKB(tl,x,v,d,ci,P,cu,am,ai,at,lo0){if(!tl.bay)tl.bay=[];
    if(!p.vat.some(q=>q[0]<=td&&q[1]===id))insT(p.vat,[tc,id,0,1]);p.vat=p.vat.filter(q=>!(q[0]>tc&&q[0]<td));insT(p.vat,[td,null]);
    tl.bay.push({k:'tuot',ci,t:td,id,ai:sP,x:p.cho.x+(rd(3)<.5?-.28:.28),z:p.cho.z-.3,sz:.42});am(td+.42,'te_nga',.7);am(td+.44,'tach',.85);am(td+.6,'ting',.5);}}}
  /* "cầm đèn ra bến" in a narration line: the person it names holds it from here to the end of the scene */
- {if(x.k!=='noi'){const id=doanDo(lo0);let o=null;for(const n of Object.keys(P))if(P[n].cho&&coTu(lo0,bo(n)))o=n;o=o||sP;if(id&&o&&VAT[id]&&!P[o].vat.some(q=>q[1]===id&&q[0]<=v+.1))insT(P[o].vat,[v+.1,id]);}}
+ {if(x.k!=='noi'){const id=doanDo(lo0);let o=null;if(id){const mv=[...lo0.matchAll(CAU_CAM)][0],iv=mv?mv.index+1:lo0.length;let bi=-1;for(const n of Object.keys(P)){if(!P[n].cho)continue;const re=new RegExp('(?<![\\p{L}])'+bo(n).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}])','gu');for(const q of lo0.matchAll(re))if(q.index<iv&&q.index>bi){bi=q.index;o=n;}}}o=o||sP;if(id&&o&&VAT[id]&&!P[o].vat.some(q=>q[1]===id&&q[0]<=v+.1))insT(P[o].vat,[v+.1,id]);}}
  {if(/(?<![\p{L}])mẹt(?![\p{L}])/u.test(lo0)&&sP&&!P[sP].vat.some(q=>q[1]==='me_ca'))insT(P[sP].vat,[tl._t0??v,'me_ca',0,1]);}}
 // camera for a hit: a close three-quarter shot on the target's face (wide and low when a whale comes down)
 function camBay(e,L,S,t){const n=L.find(n=>n.p.ten===e.ai&&n.d.J);if(!n)return null;const d=n.d,J=d.J[2],hd=raNgoai(d,[J[0],J[1]-.06,J[2]]),y0=Math.min(...L.map(n=>n.d.vt[1])),R0=S&&phongKB(S),de=e.k==='de';
