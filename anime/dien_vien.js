@@ -20,6 +20,7 @@ const S1=Math.sin,CUCHI={
  'run':u=>({than:[.12+.03*S1(u*47),0,.03*S1(u*41)],hong:.63,bT:[-.05,0,.07,0],bP:[.05,0,.07,0],xo:[0,.025*S1(u*53),0,0,0],T:[-.12+.015*S1(u*43),.33,.27,-.9,-.5,-.1],P:[.12+.015*S1(u*39),.33,.27,.9,-.5,-.1],dau:[.08,.03*S1(u*45),0]}),
  'té ngửa':u=>{const a=mem(u/.32),w=u>.32?.07*Math.exp(-(u-.32)*8)*Math.sin((u-.32)*28):0;return{xo:[-1.42*a-w,0,0,.11*a,.72*a],T:[-.40,.62+.12*S1(u*13),.10,-1,-.2,0],P:[.40,.62+.12*S1(u*13+1),.10,1,-.2,0],bT:[-.12,.36+.08*S1(u*11),.28,0],bP:[.12,.30+.08*S1(u*11+2),.32,0],dau:[-.12,0,0]};},
  'lăn':u=>{const k=Math.min(u/1.6,1),g=k*k*(3-2*k);return{xo:[(12.566*g)%6.2832,0,.42,0,0],hong:.42,bT:[-.1,.04,.16,0],bP:[.1,.04,.16,0],than:[.45,0,0],dau:[.35,0,0],T:[-.13,.16,.30,-.9,-.4,-.1],P:[.13,.16,.30,.9,-.4,-.1]};},
+ 'bay vút':u=>{const d=CUCHI['bay'](u);d.y+=u>.5?3.6*Math.pow(u-.5,1.6):0;return d;},/* flies off, up and out of the frame */
  'bay':u=>{const a=mem(u/.7),b=.05*S1(u*5)*a;return{y:1.2*a+b,xo:[.12*a,.05*S1(u*3)*a,1,0,0],P:[.13,.98,.12,1,-.2,0],T:[-.26,.12,.14,-.9,-.4,-.1],bT:[-.05,-.02,-.05,0],bP:[.06,.05,-.12,0],dau:[-.12,0,0]};},
  'nhảy':u=>{const T=.75,p=(u%T)/T,n=Math.floor(u/T),on=n<2,air=on&&p>.25,h=air?.5*Math.sin(Math.PI*(p-.25)/.75):0,sq=on&&p<.25?Math.sin(Math.PI*p/.25):0,k=on?Math.sin(Math.PI*p):0,r={y:h,hong:.668-.14*sq,T:[-.34,.2+.62*k,.10,-1,-.2,0],P:[.34,.2+.62*k,.10,1,-.2,0],dau:[-.06*k,0,0]};if(air){r.bT=[-.1,.22,.12,0];r.bP=[.1,.22,.12,0];}return r;},
  'gọi điện':u=>({P:[...TAI_],hc:2,dau:[.02,0,.06]}),
@@ -71,7 +72,7 @@ function tuThe(P,t){const g=dung(t,P.s),CT=P.vat?P.vat(t):null,K_=CT&&CT.tay||{}
  if(d.gh)d.y=0;return d;}
 // ===== Blocky acting layer (Thế giới khối): never frozen, a gesture beat on every spoken line, listeners react,
 // feelings show in the whole body, and big actions get an anticipation crouch. Pure function of t (dien() samples it 3x).
-const TAY_RANH=new Set(['nói','gật đầu','lắc đầu','thở dài']),CU_LON=new Set(['nhảy','nhảy mừng','té ngửa','ngã','đấm','cú đá','chặt','bay','đẩy','tát','giơ tay','lăn','hắt hơi','vỗ tay']);
+const TAY_RANH=new Set(['nói','gật đầu','lắc đầu','thở dài']),CU_LON=new Set(['bay vút','nhảy','nhảy mừng','té ngửa','ngã','đấm','cú đá','chặt','bay','đẩy','tát','giơ tay','lăn','hắt hơi','vỗ tay']);
 const xung=(x,a=.1,b=4)=>x<0?0:x<a?Math.sin(1.5708*x/a):Math.exp(-(x-a)*b); // fast rise, smooth decay
 function dienKhoi(P,t,d,hc,V){d.vx=.268;d.cx=.1;/* broad toy-block shoulders and hips (the body shader is wider too) */const s=P.s||0,R1=i=>{const z=Math.sin(i*127.1+s*311.7)*43758.5453;return z-Math.floor(z);},tay=(a,dy,dz,dx)=>{a[0]+=dx;a[1]+=dy;a[2]+=dz;};
  let cur=null;for(const e of P.ev){if(e.t>t)break;cur=e.cu;}

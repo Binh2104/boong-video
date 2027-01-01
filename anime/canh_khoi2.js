@@ -60,7 +60,7 @@ KHO.sieu_thi={ten:'Siêu thị',goi:['siêu thị','trong siêu thị','quầy t
   bienX(L,2.98,1.1,.9,2.08,1.6,U(0,1600,500,700),0);chauK(L,2.6,1.8,1.1);}};
 
 // ---------------- SÂN TRƯỜNG ----------------
-KHO.san_truong={ten:'Sân trường',goi:['sân trường','sân trường học','giờ ra chơi','lễ chào cờ','trường cấp hai','trường cấp ba','trường cấp 2','trường cấp 3','trường tiểu học','trường trung học','giờ thể dục','cột cờ'],kenh:'khoi',buoi:['sang','chieu','dem'],
+KHO.san_truong={matPha:[[[-7.6,0,9.2],[7.6,5.6,10.6]]],ten:'Sân trường',goi:['sân trường','sân trường học','giờ ra chơi','lễ chào cờ','trường cấp hai','trường cấp ba','trường cấp 2','trường cấp 3','trường tiểu học','trường trung học','giờ thể dục','cột cờ'],kenh:'khoi',buoi:['sang','chieu','dem'],
  ngoaiTroi:1,troi:1,dx:300,cam:{y:1.45,z:-1.6,hor:985},thu:['nam',.2,2.75,-.1],den:[0,3.2,4.2],sang:{dem:1.7},hat:{sang:['canh'],chieu:['canh']},
  quang:{dem:[[-3.1,3.1,4.6,1.0,'255,215,140',.5],[3.1,3.1,4.6,1.0,'255,215,140',.5]]},
  anh(g){nhan(g,0,0,1600,220,'#2f5fa8','TRƯỜNG THCS KHỐI XANH','#fff',96);o_(g,0,196,1600,24,'#ffd84a');nhan(g,0,240,1600,200,'#c8282a','HỌC TẬP TỐT · RÈN LUYỆN TỐT','#ffe08a',84);
