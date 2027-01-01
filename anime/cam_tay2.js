@@ -160,3 +160,15 @@ vat('chao_bay','cái chảo',[],'mot',L=>{L.tien(0,0,0,[[.14,0],[.17,.05],[.16,.
 vat('me_ca','mẹt cá',['mẹt','cái mẹt','mẹt cá','cá trên mẹt','cái nia','nia'],'hai',L=>{L.tien(0,-.02,0,[[.26,0],[.28,.05],[.265,.05],[0,.03]],'#d8a85a',4,{n:30});L.tien(0,.03,0,[[.27,0],[.27,.012]],'#a8783a',0,{n:30});
  const f=(x,z,c)=>{const n0=L.v.length;caKhoi(L,{l:.24,c,b:'#f4f0e6',w:.15,h:.24});for(let i=n0;i<L.v.length;i+=12){const Y=L.v[i+1],Z=L.v[i+2],nY=L.v[i+4],nZ=L.v[i+5];L.v[i]+=x;L.v[i+1]=.05-Z;L.v[i+2]=z+Y;L.v[i+4]=-nZ;L.v[i+5]=nY;}};   /* fish lie on their side on the tray */
  f(-.06,-.08,'#b8c4d0');f(.05,.06,'#c8b89a');f(-.02,.14,'#a8b8c8');});
+// the sailboat that comes in from the horizon, drawn as two sprites so a person can stand between the sail (behind them)
+// and the hull (in front of their legs). Both parts carry the same invisible bounding anchors, so their sprites line up. Bow toward -x.
+const TAU_NEO=L=>{L.hop(-1.6,-.3,0,-1.6,-.3,0,'#000');L.hop(1.6,2.75,0,1.6,2.75,0,'#000');};
+vat('tau_than','thuyền buồm khối (thân)',[],'dat',L=>{TAU_NEO(L);
+ L.hop(-.95,-.3,-.3,1.15,-.1,.3,'#5a3a28',3);L.hop(-1.2,-.1,-.42,1.35,.15,.42,'#2f6fb0',3);L.hop(-1.2,.02,-.425,1.3,.06,.425,'#ffffff');L.hop(-1.35,.15,-.5,1.45,.3,.5,'#2f6fb0',3);
+ L.hop(-1.35,.3,-.5,1.45,.5,-.41,'#d8402e',3);L.hop(-1.35,.3,.41,1.45,.5,.5,'#d8402e',3);L.hop(1.36,.3,-.5,1.45,.5,.5,'#d8402e',3);L.hop(-1.35,.3,-.5,-1.2,.5,.5,'#d8402e',3);
+ L.hop(-1.2,.29,-.41,1.36,.31,.41,'#c9a070',3);L.hop(-1.58,.35,-.16,-1.3,.6,.16,'#2f6fb0',3);L.hop(-1.6,.58,-.1,-1.42,.74,.1,'#d8402e',3);
+ for(const g of[-1,1]){const z=g*.505;L.hop(-1.15,.18,z-.01,-.93,.29,z+.01,'#ffffff');L.hop(-1.1,.2,z-.015,-.98,.27,z+.015,'#1a1420');}
+ for(let i=0;i<3;i++)L.hop(.8+i*.18,.31,-.3,.93+i*.18,.42,.3,i%2?'#8a6a44':'#a07a52',3);});
+vat('tau_buom','thuyền buồm khối (buồm)',[],'dat',L=>{TAU_NEO(L);L.hop(.42,.3,-.05,.52,2.62,.05,'#7a5a3a',3);L.hop(.52,.72,-.03,1.55,.78,.03,'#7a5a3a',3);
+ for(let i=0;i<8;i++){const y=.8+i*.22,w=1.0*(1-i/8.4)+.05;L.hop(.52,y,-.025,.52+w,y+.21,.025,i===3||i===4?'#e2553a':i%2?'#fff6e2':'#f2e4c4');}
+ L.hop(.52,2.42,-.02,.86,2.6,.02,'#e2453a');});

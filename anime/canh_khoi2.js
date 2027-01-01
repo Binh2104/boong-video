@@ -187,4 +187,74 @@ KHO.quan_via_he={ten:'Quán vỉa hè',goi:['quán vỉa hè','quán cóc','quá
   const px=-4.65,pz=4.7;L.hop(px-.08,0,pz-.08,px+.08,5.6,pz+.08,'#9a948a',0,{b:1});L.hop(px,3.35,pz-.04,px+.65,3.42,pz+.04,'#5a6478');L.hop(px+.45,3.25,pz-.12,px+.8,3.38,pz+.12,T?'#fff2c0':'#e8e2d0',T?6:0);
   for(const[a,c]of[[[px,5.3,pz],[-7.6,5.5,6.0]],[[px,5.1,pz],[7.6,5.8,6.0]],[[px,5.4,pz],[1.0,4.9,6.0]],[[px,4.9,pz],[-4.0,4.7,6.0]],[[px,5.0,pz],[9,5.2,3]]])L.ong(a,c,.012,.012,'#2a2632',0,4);
   cayTan(L,4.0,4.8,{h:2.6,r:1.2,n:40});L.hop(3.6,0,4.4,4.4,.12,5.2,'#b8ae9c',12);xeMay(L,-3.5,3.4,'#3f6fb0',.95,1);}};
+
+// ---------------- BÃI BIỂN LÀNG CHÀI ----------------
+// A bright seaside fishing village. The camera looks out to sea (+z): sand up to z≈6.8, the surf line, open sea to a painted
+// horizon; a wooden pier runs out on the right, boats on the sand and in the water, palms, drying nets, a stilt hut on the left.
+// sang = bright morning with a low sunrise glow, chieu = sunset (sun on the horizon, golden path), dem = moonlit.
+const BIEN_NUOC={sang:'#2fb2cc',chieu:'#3c86a6',dem:'#173e62'};
+// blocky palm: a leaning trunk of stacked boxes, fronds as stepped tiles drooping outward, three coconuts
+const duaK=(L,x,z,h,lx,lz,s)=>{const R=sr(s);let cx=x,cz=z;const n=8;for(let i=0;i<n;i++){const y0=h*i/n,y1=h*(i+1)/n,w=.16-.01*i;cx+=lx*(i/n)*.5;cz+=lz*(i/n)*.5;L.hop(cx-w,y0,cz-w,cx+w,y1+.02,cz+w,i%2?'#a27c54':'#8c6844',3,{b:i?0:1});if(i%2)L.hop(cx-w-.02,y1-.05,cz-w-.02,cx+w+.02,y1,cz+w+.02,'#7a5a3a',3);}
+ for(const[a,b]of[[-.1,-.06],[.09,-.08],[0,.1]])L.hop(cx+a-.08,h-.22,cz+b-.08,cx+a+.08,h-.06,cz+b+.08,'#6a4a28');
+ const G=['#2f8a44','#4aa84c','#6cc058','#24703c'];for(let k=0;k<9;k++){const a=k/9*6.283+R()*.5,ca=Math.cos(a),sa=Math.sin(a),m=4+(R()<.5?1:0);
+  for(let j=0;j<m;j++){const d=(j+.7)*.27,y=h+.12+.2*j-.085*j*j,px=cx+ca*d,pz=cz+sa*d,e=.15-.012*j;L.hop(px-e,y-.03,pz-e,px+e,y+.03,pz+e,G[(k+j)%4]);}}
+ L.hop(cx-.2,h-.02,cz-.2,cx+.2,h+.16,cz+.2,'#3f9a48');};
+// wooden fishing boat built along x (bow at x0 when d=-1, at x1 when d=1): stepped hull, painted stripe and bow eyes, small deck cabin
+const tauGo=(L,x0,x1,z,y,w,d,o={})=>{const c=o.c||'#2f6fb0',s=o.s||'#d8402e',H=[[.18,'#6a4a32'],[.34,c],[.5,c],[.6,s]];let yb=y;
+ H.forEach(([yt,k],i)=>{const sh=(3-i)*.14,a=x0+(d<0?sh*1.6:sh*.6),b=x1-(d<0?sh*.6:sh*1.6),ww=w*(.72+.09*i);L.hop(a,yb,z-ww/2,b,y+yt,z+ww/2,k,3,{b:i?0:1});yb=y+yt;});
+ const bx=d<0?x0:x1;for(let i=0;i<3;i++)L.hop(bx-d*(.1+i*.12)-.07,y+.6+i*.08,z-w*.3,bx-d*(.1+i*.12)+.07,y+.68+i*.08,z+w*.3,i===2?s:c,3);
+ for(const g of[-1,1]){const fz=z+g*(w*.4+.005);L.hop(bx-d*.55-.07,y+.38,fz-.01,bx-d*.55+.07,y+.5,fz+.01,'#ffffff');L.hop(bx-d*.55-.03,y+.41,fz-.015,bx-d*.55+.03,y+.47,fz+.015,'#1a1420');}
+ L.hop(Math.min(x0,x1)+.3,y+.55,z-w*.33,Math.max(x0,x1)-.3,y+.58,z+w*.33,'#c9a070',3);
+ if(o.cabin){const m=(x0+x1)/2+d*.2;L.hop(m-.4,y+.58,z-w*.3,m+.4,y+1.08,z+w*.3,'#e8e0cc',3);L.hop(m-.48,y+1.08,z-w*.38,m+.48,y+1.16,z+w*.38,s,3);L.hop(m-.2,y+.75,z-w*.305,m+.05,y+.95,z-w*.3,'#8fd0f0');}
+ if(o.cot){const m=(x0+x1)/2-d*.55;L.hop(m-.04,y+.58,z-.04,m+.04,y+2.4,z+.04,'#7a5a3a',3);L.mat([[m,y+.9,z],[m+d*1.2,y+.9,z],[m,y+2.3,z],[m,y+2.3,z]],o.buom||'#f4ead0');}};
+// round basket boat (thúng chai) lying on the sand, and a pile of fishing net with orange floats
+const thung=(L,x,z,r=.6)=>{L.tien(x,0,z,[[r*.8,0],[r,.24],[r*1.02,.3],[r*.96,.3],[r*.15,.06]],'#6f5a3c',4,{n:10});L.hop(x-.04,.3,z-r,x+.04,.36,z+r,'#8a6a44',3);};
+const luoiDong=(L,x,z)=>{const R=sr(((x*31+z*7)|0)+5);for(let i=0;i<7;i++){const a=R()*6.283,q=R()*.35,w=.2+R()*.18;L.hop(x+Math.cos(a)*q-w,0,z+Math.sin(a)*q*.7-w*.8,x+Math.cos(a)*q+w,.12+R()*.22,z+Math.sin(a)*q*.7+w*.8,['#3e6a52','#4f7e5e','#36584a'][i%3],0,{b:i?0:1});}for(let i=0;i<6;i++){const a=R()*6.283,q=R()*.45;L.hop(x+Math.cos(a)*q-.05,.18+R()*.15,z+Math.sin(a)*q*.7-.05,x+Math.cos(a)*q+.05,.28+R()*.15,z+Math.sin(a)*q*.7+.05,'#ff8a2c');}};
+RL.dua=['#2f8a44','#4aa84c','#6cc058','#24703c'];
+KHO.bai_bien={ten:'Bãi biển làng chài',goi:['bãi biển','bờ biển','biển','làng chài','xóm chài','cầu tàu','bến cá','bến tàu','bến thuyền','cảng cá','ngoài khơi','bãi cát','ven biển','làng biển','bờ cát','ngoài biển','trên biển','bãi biển làng chài'],kenh:'khoi',buoi:['sang','chieu','dem'],
+ ngoaiTroi:1,troi:1,nui:0,dx:300,cam:{y:1.45,z:-1.6,hor:985},thu:['nam',0,2.6,0],den:[0,3.2,3.6],sang:{dem:1.6},hat:{sang:['tia'],chieu:['tia']},
+ quang:{dem:[[3.1,1.05,9.9,.9,'255,200,120',.55],[-3.6,1.0,4.6,.8,'255,190,110',.45],[-5.4,2.0,7.0,1.1,'255,200,120',.4]]},
+ anh(g){nhan(g,0,0,1000,260,'#8a5a34','BẾN CÁ LÀNG CHÀI','#fff3d0',92);o_(g,0,250,1000,14,'#f2c23a');},
+ // sky, sun or moon, blocky clouds and the far sea up to the horizon; the 3D sea covers the near part
+ nen(g,cam,t,S){const b=S.b,h=cam.hor+(cam.pitch||0)*cam.f,k=cam.f/1330,az=a=>W/2+Math.tan(Math.max(-1.3,Math.min(1.3,a-(cam.yaw||0))))*cam.f,Bk=(typeof BUOI_K==='object'&&BUOI_K[b])||{},fg=((Bk.mauSuong||BUOI[b].mauSuong)||[.82,.88,.94]).map(v=>v*255|0);
+  const P={sang:[['#3a8ce2',0],['#86c6f2',.6],['#ffe6c0',.92],['#ffd3a4',1]],chieu:[['#34449e',0],['#b86a9e',.42],['#ff945a',.8],['#ffc870',1]],dem:[['#070d30',0],['#16245e',.7],['#2c3c84',1]]}[b]||[['#3a8ce2',0],['#d8f0ff',1]];
+  const G=g.createLinearGradient(0,Math.min(0,h-1500*k),0,h);P.forEach(([c,s])=>G.addColorStop(s,c));g.fillStyle=G;g.fillRect(0,0,W,H);
+  if(b==='dem'){const R=sr(4);g.fillStyle='#fff';for(let i=0;i<120;i++){const s=2+R()*4;g.globalAlpha=.4+.6*R();g.fillRect(R()*W,R()*(h-80),s,s);}g.globalAlpha=1;}
+  const sx=az(b==='sang'?-.2:b==='chieu'?.12:.3),sy=b==='sang'?h-520*k:b==='chieu'?h-60*k:h-800*k,r=(b==='chieu'?125:b==='sang'?78:64)*k;
+  for(let i=5;i>0;i--){const q=r*(1+i*.6);g.fillStyle=b==='dem'?'rgba(200,215,255,.05)':b==='chieu'?'rgba(255,160,70,.12)':'rgba(255,226,140,.11)';g.fillRect(sx-q,sy-q,2*q,2*q);}
+  g.fillStyle=b==='dem'?'#fdf6d8':b==='chieu'?'#ffc23a':'#ffe27a';g.fillRect(sx-r,sy-r,2*r,2*r);if(b!=='dem'){g.fillStyle=b==='chieu'?'#ffe08a':'#fff6c8';g.fillRect(sx-r*.62,sy-r*.62,r*1.24,r*1.24);}if(b==='dem'){g.fillStyle='rgba(214,206,170,.7)';g.fillRect(sx-r*.4,sy-r*.55,r*.5,r*.4);g.fillRect(sx+r*.3,sy+r*.25,r*.4,r*.32);}
+  const may=b==='dem'?['#3c4a8a','#2a3470']:b==='chieu'?['#ffe0d0','#d88aa0']:['#ffffff','#cfe2f6'],px=d=>-cam.x*cam.f/d-(cam.yaw||0)*cam.f;
+  for(let i=0;i<6;i++){const R=sr(i+41),s=(.6+R()*.7)*k,w=(170+R()*200)*s,x=((R()*1.6*W+t*(8+10*R())+px(240))%(W*1.6)+W*1.6)%(W*1.6)-W*.3,y=h-260*k-R()*760*k;
+   for(const[dx,dy,ww,hh]of[[0,0,1,.3],[.2,-.22,.46,.26],[.56,-.13,.28,.2]]){const X=x+dx*w,Y=y+dy*w,Ww=ww*w,Hh=hh*w;g.fillStyle=may[1];g.fillRect(X,Y+Hh*.72,Ww,Hh*.28);g.fillStyle=may[0];g.fillRect(X,Y,Ww,Hh*.74);}}
+  // far sea: the horizon colour fades into the haze where the 3D sea ends
+  const sea={sang:'#8cc4dc',chieu:'#d09a8a',dem:'#24346a'}[b]||'#8cc4dc',Gs=g.createLinearGradient(0,h,0,h+70*k);Gs.addColorStop(0,sea);Gs.addColorStop(1,`rgb(${fg})`);g.fillStyle=Gs;g.fillRect(0,h,W,H-h);
+  g.fillStyle='rgba(255,255,255,.28)';g.fillRect(0,h-1,W,2);
+  if(sx>-300&&sx<W+300){g.fillStyle=b==='dem'?'rgba(235,240,255,.75)':b==='chieu'?'rgba(255,214,120,.95)':'rgba(255,250,228,.85)';const R=sr(3);for(let i=0;i<30;i++){const u=R(),yy=h+3+u*50*k,sp=1+u*2.2,w=(12+R()*34)*k*sp,x=sx+(R()-.5)*r*2.2*sp+Math.sin(t*2.2+i)*5*k;g.fillRect(x-w/2,yy,w,Math.max(2,3*k*sp*.6));}}},
+ dung(L,b){const T=b==='dem';
+  // sand in brick-sized tiles, a wet step, surf foam, the sea out to where the painted horizon takes over
+  datNen(L,'#f0d9a2',16,-2,6.8,13);L.hop(-16,-.12,6.8,16,-.03,7.6,'#d8bd84',13);L.hop(-16,-.2,7.6,16,-.08,8.2,'#c8ac76',13);
+  L.mat([[-300,-.06,7.2],[300,-.06,7.2],[300,-.06,400],[-300,-.06,400]],BIEN_NUOC[b]||BIEN_NUOC.sang,9);
+  {const R=sr(12);for(let x=-14;x<14;){const w=.5+R()*1.4,z=7.15+R()*.35;L.hop(x,-.07,z,x+w,-.035,z+.14+R()*.1,'#ffffff');x+=w+.2+R()*.7;}for(let i=0;i<10;i++){const x=-9+R()*18,z=9+R()*10,w=.4+R()*.9;L.hop(x,-.065,z,x+w,-.05,z+.08,'#e8f8ff');}}
+  // shells and small stones on the sand
+  {const R=sr(7);for(let i=0;i<22;i++){const x=-6+R()*12,z=-.5+R()*6.6;if(Math.abs(x)<1.6&&z<4.6)continue;const s=.03+R()*.04;L.hop(x-s,0,z-s,x+s,s*1.2,z+s,['#fff4e4','#f4c8b0','#e0d4c0','#c8b8a0'][i%4]);}}
+  // wooden pier on posts running out to sea (right), with a sign arch at its foot and a lamp at the end
+  const p0=2.65,p1=3.65,zA=3.3,zB=15;for(let z=zA;z<zB;z+=.26)L.hop(p0,.38,z,p1,.45,z+.22,(Math.round(z*4)%3)?'#b98450':'#a8743f',3);
+  for(const x of[p0-.04,p1-.06])L.hop(x,.28,zA,x+.1,.38,zB,'#7a5236',3);for(let z=zA+.2;z<zB;z+=1.45)for(const x of[p0-.02,p1-.12])L.hop(x,-.9,z,x+.14,.62,z+.14,'#6a4a30',3,{b:1});
+  for(let z=zA+.2;z<zB;z+=1.45)L.hop(p1-.05,.62,z,p1+.02,.68,z+1.45,'#8a6240',3);L.hop(p0-.1,.0,zA-.5,p1+.1,.2,zA,'#a8743f',3);
+  for(const x of[p0-.05,p1-.05])L.hop(x,0,zA-.15,x+.1,2.2,zA-.05,'#7a5236',3,{b:1});L.hop(p0-.15,1.78,zA-.17,p1+.15,2.22,zA-.11,'#8a5a34',3);bien(L,p0-.1,1.8,zA-.175,p1+.1,2.2,U(0,0,1000,260),0);
+  L.hop(p1-.12,.62,zB-.3,p1,1.2,zB-.18,'#4a4050');L.hop(p1-.2,1.2,zB-.36,p1+.08,1.4,zB-.12,T?'#ffe2a0':'#e8e0c8',T?6:0);
+  for(const z of[6.4,11.3])L.tien(p1+.12,.35,z,[[.13,0],[.13,.06],[.09,.06],[.09,0]],'#ff6a3a',0,{n:8});
+  // boats: one pulled up on the sand, one moored at the pier, one with a cabin further out, a sailboat far away
+  tauGo(L,-5.6,-2.7,4.2,0,1.0,-1,{c:'#2f6fb0',s:'#d8402e'});tauGo(L,4.2,7.2,9.6,-.35,1.1,1,{c:'#2f9a6a',s:'#f2c23a',cabin:1});tauGo(L,-6.5,-3.6,14.5,-.35,1.1,-1,{c:'#d8402e',s:'#2f6fb0',cot:1,buom:'#f6e7c8'});tauGo(L,8,10,34,-.3,.8,-1,{c:'#e8e0cc',s:'#d8402e',cot:1,buom:'#fff4dc'});
+  thung(L,-2.35,5.75,.58);thung(L,1.7,6.1,.52);thung(L,-1.1,6.3,.5);
+  // nets drying on a pole rack, a heap of net, a fish basket
+  {const x0=-4.9,x1=-2.9,z=5.6,y0=.25,y1=1.55;for(const x of[x0,x1])L.hop(x-.05,0,z-.05,x+.05,1.75,z+.05,'#7a5a3a',3,{b:1});L.hop(x0,1.6,z-.03,x1,1.66,z+.03,'#7a5a3a',3);
+   for(let y=y0;y<=y1;y+=.13)L.hop(x0+.05,y,z-.012,x1-.05,y+.018,z+.012,'#3a6452');for(let x=x0+.1;x<x1-.05;x+=.13)L.hop(x,y0,z-.012,x+.018,y1,z+.012,'#3a6452');for(let x=x0+.2;x<x1-.1;x+=.32)L.hop(x-.05,y1-.04,z-.04,x+.05,y1+.05,z+.04,'#ff8a2c');}
+  luoiDong(L,2.2,5.2);L.tien(-1.9,0,4.9,[[.2,0],[.26,.22],[.24,.24],[.0,.04]],'#c9a45a',4,{n:8});for(let i=0;i<5;i++)L.hop(-1.98+i*.04,.2,4.84,-1.9+i*.04,.26,4.96,i%2?'#9fb8c8':'#c8d8e0');
+  // palms lean over the beach from both sides
+  duaK(L,-4.1,1.6,4.2,.9,.25,3);duaK(L,-5.9,4.4,4.8,.7,-.1,5);duaK(L,4.6,1.2,4.0,-.9,.3,7);duaK(L,6.4,4.6,4.9,-.6,.1,9);duaK(L,-7.4,7.6,3.9,.4,-.2,11);
+  // a stilt hut of the village on the left, thatched roof, a lamp under the eaves
+  {const x0=-7.6,x1=-4.9,z0=6.6,z1=8.6,y=.7;for(const x of[x0+.1,x1-.2])for(const z of[z0+.1,z1-.2])L.hop(x,-.2,z,x+.12,y,z+.12,'#6a4a30',3);L.hop(x0,y,z0,x1,y+.1,z1,'#a8743f',3);L.hop(x0+.1,y+.1,z0+.1,x1-.1,y+1.5,z1-.1,'#c9a070',3);
+   L.hop(x0+.9,y+.1,z0+.08,x0+1.6,y+1.2,z0+.1,'#5a3a28');L.hop(x1-1.0,y+.6,z0+.08,x1-.4,y+1.1,z0+.1,T?'#ffd88a':'#8fc0dc',T?6:0);
+   L.mai([x0-.3,y+1.5,z0-.4],[x1+.3,y+1.5,z0-.4],[x1+.3,y+2.4,(z0+z1)/2],[x0-.3,y+2.4,(z0+z1)/2],'#c9a45a',11);L.mai([x1+.3,y+1.5,z1+.4],[x0-.3,y+1.5,z1+.4],[x0-.3,y+2.4,(z0+z1)/2],[x1+.3,y+2.4,(z0+z1)/2],'#c9a45a',11);}}};
 }

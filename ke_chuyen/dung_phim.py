@@ -222,6 +222,11 @@ def fx_khoi(ten):
         for f, d in q:
             u = t_(d); o.append((a, np.sin(2 * np.pi * (f * u + (.012 * f / 5.5) * np.sin(2 * np.pi * 5.5 * u) * (d > .5))) * np.minimum(1, u / .03) * np.minimum(1, (d - u) / .08) * (1 + .4 * np.sin(2 * np.pi * 2 * f * u)), .22)); a += d + .04
         return ghep(*o)
+    if ten == 'vo_tay':
+        # a crowd clapping and cheering: many short hand claps spread over ~1.6 s under a soft rising "yay"
+        cl = [(r.uniform(0, 1.5), hinh(on(.025, 900, 6000)), r.uniform(.05, .13)) for _ in range(44)]
+        u = t_(1.4); yay = on(1.4, 350, 2600) * np.minimum(1, u / .25) * np.exp(-1.6 * u)
+        return ghep((0, yay, .16), *cl)
     if ten == 'ting_ting':
         return ghep((0, not_(1568, .45, 8), .18), (.07, not_(2093, .45, 8), .18), (.14, not_(2637, .6, 6), .2))
     return np.zeros(10)
@@ -243,6 +248,17 @@ def nen_tieng(loai, d):
             s = not_(f, 1.4, 2.4) * .045; i = int((.35 + q * .38) * SR); e = min(n, i + len(s))
             if i < n: y[i:e] += s[:e - i]
     elif loai == 'may_bay': y += on(d, 70, 420) * .16 + on(d, 600, 2500) * .02
+    elif loai == 'bien':
+        # sea shore: slow wave swells (wash in, hiss out) every ~4-6 s, a low surf rumble, a gull now and then
+        sw = np.zeros(n); a0 = rg.uniform(0, 1.5)
+        while a0 < d:
+            L = rg.uniform(2.6, 3.8); i = int(a0 * SR); m = min(n - i, int(L * SR))
+            if m > 0: u = np.arange(m) / SR; sw[i:i + m] += np.sin(np.pi * u / L) ** 2 * np.exp(-1.1 * u / L) * rg.uniform(.7, 1)
+            a0 += rg.uniform(4, 6)
+        y += on(d, 250, 5000) * .09 * sw + on(d, 40, 200) * .05
+        for _ in range(int(d / 7)):
+            i = int(rg.uniform(0, max(.1, d - 1)) * SR); z = t_(.32); f = rg.uniform(1500, 1900)
+            s = np.sin(2 * np.pi * np.cumsum(f * (1 - .35 * z / .32)) / SR) * np.sin(np.pi * z / .32) * .02; e = min(n, i + len(s)); y[i:e] += s[:e - i]
     elif loai == 'bep': y += on(d, 1500, 7000) * .035 + on(d, 100, 600) * .04
     k = min(int(.3 * SR), n // 3); y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k); return y
 
