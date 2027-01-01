@@ -35,7 +35,8 @@ Kẻ xấu (cười): Đưa hết tiền đây!
 Hùng (sợ, run): Mày khỏe mà, đánh nó đi!
 Tôi (tuyệt vọng): Tao vừa ăn no xong!
 TUA NHANH: 4 tiếng sau
-KỂ: Cả ngân hàng ngồi chờ tôi đói lại, kể cả tên trộm. | Kẻ xấu (buồn ngủ, ngồi)
+CẢNH: Quán vỉa hè, chiều | Tôi, Kẻ xấu, Hùng
+KỂ: Cả đám kéo ra quán vỉa hè ngồi chờ tôi đói lại, kể cả tên trộm. | Kẻ xấu (buồn ngủ, ngồi)
 KỂ: Bụng vừa réo, tôi nhảy lên một cái chạm tới trần nhà. | Tôi (điên tiết, nhảy lên)
 KỂ: Tên trộm sợ quá, đập vỡ cửa kính bỏ chạy. | Kẻ xấu (sợ, chạy)
 KỂ: Ngân hàng thuê tôi làm bảo vệ. Điều kiện duy nhất: không bao giờ được ăn trưa. | Tôi (tuyệt vọng, toàn cảnh)
@@ -75,7 +76,8 @@ Mẹ (điên tiết, góc thấp): Con nói cái gì?
 KỂ: Mẹ vừa với lấy cây chổi thì nhìn vào gương, trẻ ra mười tuổi. | Mẹ (mê mẩn, cầm cái gương)
 Mẹ (mê mẩn): Con chúc thêm câu nữa đi con.
 DỪNG HÌNH (Mẹ): KHÁCH HÀNG ĐẦU TIÊN
-KỂ: Giờ cả xóm xếp hàng trước cửa, chờ tôi chửi. | Tôi (tuyệt vọng, toàn cảnh)
+CẢNH: Khu phố, sáng | Tôi
+KỂ: Sáng hôm sau, cả xóm xếp hàng trước cửa, chờ tôi chửi. | Tôi (tuyệt vọng, toàn cảnh)
 KẾT: Nếu nói ngược, bạn sẽ chúc ai câu gì? | Viết câu chúc ngược trong bình luận`
   },
   {
@@ -109,7 +111,8 @@ KỂ: Mẹ lật tờ giấy thứ hai, tờ ố vàng, rồi tự nhiên mặt 
 Mẹ (xấu hổ): Đây là bài của mẹ, mẹ giấu ba mươi năm rồi.
 DỪNG HÌNH (Mẹ): CŨNG HAI ĐIỂM
 KỂ: Thì ra cái mũi của mẹ ngửi thấy chính mẹ. | Tôi (ngạc nhiên, zoom)
-KỂ: Tối đó, hai mẹ con cùng giấu hai tờ giấy, kỹ hơn. | Tôi (cười); Mẹ (cười, toàn cảnh)
+CẢNH: Sân thượng, đêm | Tôi, Mẹ
+KỂ: Tối đó, hai mẹ con trèo lên sân thượng giấu hai tờ giấy, kỹ hơn. | Tôi (cười); Mẹ (cười, toàn cảnh)
 KẾT: Bạn từng giấu bài kiểm tra ở đâu? | Kể trong bình luận`
   },
   {
@@ -131,6 +134,8 @@ Lan (mê mẩn): Ôi, gấu bông dễ thương quá!
 KỂ: Được khen, tôi đỏ mặt tiếp. Cái bàn, cái ghế, cả quầy bánh đều thành gấu bông. | Lan (ngạc nhiên, zoom)
 Chủ quán (điên tiết, góc thấp): Ai đền cái quán cho tôi?
 KỂ: Tôi xấu hổ quá, bỏ chạy, đạp tung cửa quán. | Tôi (xấu hổ, chạy)
+CẢNH: Khu phố, chiều | Tôi
+KỂ: Tôi chạy một mạch qua ba con phố, mặt vẫn đỏ như gấc. | Tôi (xấu hổ, chạy)
 CẢNH: Công viên, chiều | Tôi, Hùng
 KỂ: Chiều đó tôi ra công viên tìm Hùng. | Tôi (buồn)
 Hùng (cười, chỉ tay, qua vai): Nghe nói cái quán giờ toàn gấu à?
@@ -171,9 +176,10 @@ KỂ: Bác sĩ lấy cây bút ngoáy vào mũi tôi để thử. | Bác sĩ (c�
 KỂ: Hắt xì! Tôi bay lên chạm trần, rơi xuống đập gãy bàn khám. | Tôi (chóng mặt, té ngửa)
 Bác sĩ (ngạc nhiên, zoom): Cái bàn của tôi!
 KỂ: Bác sĩ kê đơn: cấm ngửi hoa, cấm ăn tiêu, cấm buồn cười. | Bác sĩ (giận, đưa tay)
-CẢNH: Rạp xiếc, đêm | Tôi, Ông bầu, Bé Na
+CẢNH: Phòng khách, sáng | Tôi, Ông bầu
 KỂ: Một tuần sau, ông bầu rạp xiếc tìm đến tận nhà. | Ông bầu (cười, cầm tiền)
 Ông bầu (vênh): Cậu bay, tôi bán vé!
+CẢNH: Rạp xiếc, đêm | Tôi, Ông bầu, Bé Na
 KỂ: Đêm diễn, ba nghìn khán giả ngồi chờ. Mà mũi tôi khô cong. | Tôi (lo lắng, toàn cảnh)
 KỂ: Tôi ngửi hoa, ngửi tiêu, ngửi cả tất của ông bầu. Mũi vẫn im re. | Tôi (tuyệt vọng)
 Ông bầu (điên tiết): Trả lại tiền vé đây!
@@ -214,7 +220,8 @@ Tôi (buồn ngủ): Tôi... buồn ngủ quá...
 KỂ: Tôi ngủ gật. Cái giường mọc ra ngay dưới chân tên trộm. | Kẻ xấu (ngạc nhiên, té ngửa)
 KỂ: Giường êm quá, hắn ngủ say tới sáng, còn ôm cả cái búa. | Kẻ xấu (buồn ngủ, ngồi)
 DỪNG HÌNH (Kẻ xấu): NGỦ NGON
-KỂ: Tôi được tặng bằng khen. Và tôi ngủ gật ngay lúc nhận. | Tôi (buồn ngủ, cầm bằng khen)
+CẢNH: Khu phố, sáng | Tôi
+KỂ: Sáng ra, cả phố tặng tôi bằng khen. Và tôi ngủ gật ngay lúc nhận. | Tôi (buồn ngủ, cầm bằng khen)
 KẾT: Bạn muốn giường mọc ra ở đâu nhất? | Trả lời trong bình luận`
   },
   {
@@ -247,6 +254,7 @@ KỂ: Bà chẳng nói gì, chỉ nhảy lên một cái, đáp ngay trước m�
 Kẻ xấu (sợ, zoom): Mẹ ơi!
 KỂ: Hắn quỳ xuống trả túi, rồi xin được học võ với bà. | Kẻ xấu (khóc, quỳ)
 DỪNG HÌNH (Kẻ xấu): HỌC TRÒ MỚI
+CẢNH: Phòng tập, sáng | Bà, Kẻ xấu
 KỂ: Giờ lớp võ của bà có ba mươi tên trộm. Ngày nào cũng đền một bức tường. | Bà (cười, toàn cảnh)
 KẾT: Ông bà bạn có tài lẻ gì bất ngờ? | Kể trong bình luận`
   },
@@ -282,6 +290,8 @@ Hùng (ngạc nhiên, suy nghĩ): Cái tủ này hát bài gì mà hay thế?
 KỂ: Hùng mở cửa tủ. Bên trong có một cái điện thoại cũ đang mở nhạc. | Hùng (ngạc nhiên, xem điện thoại)
 KỂ: Ông chủ hàng để quên nó trong tủ từ hôm trưng bày. | Tôi (xấu hổ); Kẻ xấu (xấu hổ, toàn cảnh)
 Kẻ xấu (mê mẩn): Vậy... cái điện thoại này bán bao nhiêu?
+CẢNH: Hội chợ, chiều | Tôi, Kẻ xấu, Chủ hàng
+KỂ: Chiều đó cả hai quay lại hội chợ. Cái điện thoại cũ giờ đắt gấp đôi cái tủ. | Chủ hàng (cười, cầm tiền)
 KẾT: Bạn từng mê một món đồ đến mức nào? | Kể trong bình luận`
   },
   {
@@ -307,6 +317,8 @@ Tôi (xấu hổ): Cháu không ăn, cháu chỉ cầm thôi ạ.
 KỂ: Tôi lỡ chạm vào giá sách. Ba trăm quyển sách thành ba trăm cái bánh pizza. | Cô thủ thư (điên tiết, zoom)
 KỂ: Cô thủ thư run cầm cập, rồi cầm một miếng ăn thử. | Cô thủ thư (mê mẩn, cầm bánh pizza)
 Cô thủ thư (mê mẩn): Pizza vị sách lịch sử, ngon thật!
+CẢNH: Siêu thị, chiều | Tôi
+KỂ: Trên đường về, tôi lỡ vịn vào kệ siêu thị. Cả dãy kệ thành pizza. | Tôi (sợ, chạy)
 CẢNH: Phòng khách, đêm | Tôi, Bé Na
 TUA NHANH: 3 ngày sau
 KỂ: Ba ngày liền nhà tôi ăn pizza sáng, trưa, tối. | Tôi (buồn, cầm bánh pizza)
@@ -336,7 +348,8 @@ KỂ: Nhiệm vụ đầu: giật túi của một bà cụ. | Tôi (giận, ch�
 KỂ: Giật được túi, tôi thấy nặng quá, liền xách về tận nhà cho bà. | Tôi (cười, cầm túi xách)
 Bà cụ (mê mẩn, chắp tay): Cháu ngoan quá, bà thương!
 KỂ: Tôi tức mình, đạp tung cửa nhà bà cho ra vẻ hung dữ. | Tôi (điên tiết, góc thấp)
-KỂ: Cửa vừa bung ra, nồi canh trên bếp đang bốc khói. Tôi dập lửa luôn. | Tôi (ngạc nhiên, cầm xô nước)
+CẢNH: Nhà bếp, chiều | Tôi, Bà cụ
+KỂ: Vào tới bếp, nồi canh đang bốc khói. Tôi dập lửa luôn. | Tôi (ngạc nhiên, cầm xô nước)
 Bà cụ (khóc, zoom): Cháu cứu cả nhà bà!
 CẢNH: Phòng họp, đêm | Tôi, Trùm, Hùng
 KỂ: Tối đó, Trùm gọi tôi về phòng họp. | Trùm (điên tiết)
